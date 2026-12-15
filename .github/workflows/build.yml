@@ -97,11 +97,20 @@ jobs:
         shell: bash
         run: |
           set +e +o pipefail
+          # minimal generic 200 x 200 mm printer (OrcaSlicer's built-in default fails validation)
+          cat > machine.json <<'EOF'
+          {
+            "type": "machine", "name": "CI generic 200", "from": "User", "version": "2.5.0.0",
+            "printable_area": ["0x0", "200x0", "200x200", "0x200"], "printable_height": "200",
+            "nozzle_diameter": ["0.4"], "gcode_flavor": "marlin",
+            "use_relative_e_distances": "1", "layer_change_gcode": "G92 E0"
+          }
+          EOF
           status=0
           for f in output/*/*_plate*.3mf; do
             out="gcode/$(basename "$f" .3mf)"
             mkdir -p "$out"
-            xvfb-run -a ./squashfs-root/AppRun --slice 0 --outputdir "$out" "$f" > "$out/log.txt" 2>&1
+            xvfb-run -a ./squashfs-root/AppRun --load-settings machine.json --slice 0 --outputdir "$out" "$f" > "$out/log.txt" 2>&1
             g=$(ls "$out"/*.gcode 2>/dev/null | head -n1)
             if [ -n "$g" ] && [ -s "$g" ]; then
               echo "::notice::$(basename "$f"): $(basename "$g") $(stat -c %s "$g") bytes, $(grep -c '^;LAYER_CHANGE' "$g") layers"
