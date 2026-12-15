@@ -86,7 +86,7 @@ jobs:
         run: |
           set -e
           url=$(curl -s -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/SoftFever/OrcaSlicer/releases/latest \
-            | jq -r '.assets[] | select(.name | test("Linux.*Ubuntu2404.*AppImage$")) | .browser_download_url' | head -n1)
+            | jq -r '.assets[] | select(.name | test("^OrcaSlicer_Linux_AppImage_Ubuntu2404_V.*[.]AppImage$")) | .browser_download_url' | head -n1)
           echo "downloading $url"
           curl -L -o orca.AppImage "$url"
           chmod +x orca.AppImage
