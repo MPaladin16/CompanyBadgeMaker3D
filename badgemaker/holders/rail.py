@@ -81,7 +81,8 @@ class Rail(Holder):
         lip = G.loft_hull(self.slot, z0, self.slot.buffer(-(self.lip + 0.5), join_style=2), self.top + 0.5)
         cut = [low, lip]
         if self.opt["back_window"]:
-            win = G.rounded_rect(WALL + 9, WALL + 9, WALL + 62, self.card_top - 9, 4)
+            # card still rests on a >= 5.5 mm floor strip on every side
+            win = G.rounded_rect(WALL + 5.5, WALL + 5.5, self.L - 11, self.card_top - 5.5, 4)
             cut.append(G.extrude(win, -1, ft + 0.05))
         body = G.boolean_difference(body, cut)
         bumps = [G.cylinder(self.L - 1.75, y, BUMP_D, ft - 0.01, ft + self.bump_h)

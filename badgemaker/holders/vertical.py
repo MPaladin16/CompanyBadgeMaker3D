@@ -52,7 +52,8 @@ class Vertical(PocketHolder):
             if not 20 <= self.win_top <= top - 4:
                 raise ConfigError("window_height must be between 10 and %.0f mm" % (top - 14))
             self.front_window = G.rounded_rect(10, 10, W - 10, self.win_top, 3)
-        self.back_window = G.rounded_rect(13, 14, W - 13, 80, 4) if self.opt["back_window"] else None
+        # card rests on a >= 4.5 mm floor strip on every side
+        self.back_window = G.rounded_rect(11, 12, W - 11, 86, 4) if self.opt["back_window"] else None
 
     def face(self):
         art_bottom = (self.win_top + 2.5) if self.opt["window"] else 10

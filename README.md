@@ -246,7 +246,9 @@ with 0.6 mm and larger, small text needs to be bigger and bolder.
 ## Print it
 
 1. Open the plate `.3mf` in your slicer. The parts are already oriented and
-   need **no supports**. Use 100 % infill, 3 walls, 4 top and bottom layers.
+   need **no supports**. Use 3 walls, 4 top and 4 bottom layers and 20 % gyroid
+   infill. The thin parts are almost all walls and solid layers anyway; 100 %
+   infill only adds about 3 g.
 2. Set the first layer and layer height to the values in `TECHNOLOGY.md`.
 3. Add the colour change at the layer named in `PRINT_NOTES.md`:
    - **Cura**: Extensions → Post Processing → Modify G-Code → Filament Change, at that layer.

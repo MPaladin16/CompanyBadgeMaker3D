@@ -102,7 +102,7 @@ def write(path, spec, holder, face, parts, files, info, profile, warnings):
         for k, v in mat.items():
             L.append("| %s | %s |" % (k.replace("_", " ").capitalize(), v))
     L.append("| Layer height | %.2f mm (first layer %.2f mm) |" % (pr["layer_height"], pr.get("first_layer_height", pr["layer_height"])))
-    L.append("| Infill | 100 % (the parts are thin) |")
+    L.append("| Infill | 20 % gyroid (the 4 top / 4 bottom layers keep the engraving floor and the pins solid) |")
     L.append("| Walls / top / bottom | 3 / 4 / 4 |")
     L.append("| Supports | **Off**. Everything is already oriented and needs none. |")
     L.append("| Initial layer horizontal expansion / elephant foot | -0.1 mm |")
