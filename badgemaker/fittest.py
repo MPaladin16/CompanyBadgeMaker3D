@@ -74,7 +74,7 @@ def build_fit_test(out_root, technology=None):
     with open(notes, "w", encoding="utf-8") as f:
         f.write("""# Fit test
 
-Print `fit-test_plate.3mf` (about 15 minutes, one colour is fine) with the same
+Print `fit-test_plate.3mf` (about 25 minutes and 10 g, one colour is fine) with the same
 material and settings you will use for the badge. Then test with a real card.
 
 Built from TECHNOLOGY.md: pin_clearance {pc}, card_clearance {cc}, slot_play {sp},
