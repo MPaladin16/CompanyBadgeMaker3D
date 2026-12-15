@@ -109,19 +109,38 @@ def write(path, spec, holder, face, parts, files, info, profile, warnings):
     L.append("")
     L.append("Use plain filament. Carbon-fibre or metal-filled filament can block NFC / RFID readers.")
     L.append("")
-    L.append("## Two colours")
-    L.append("")
-    L.append("Colours chosen in the badge file: floor `%s` (shows in the engraving), top `%s`." % (
-        spec["colors"]["floor"], spec["colors"]["top"]))
-    L.append("The engraving is cut down to Z = %.2f mm. With your layer height, layers 1-%d are the floor colour "
-             "and the colour change goes at the start of **layer %d**." % (face.floor, cc["layer"] - 1, cc["layer"]))
-    L.append("This assumes a first layer of %.2f mm and %.2f mm layers (from TECHNOLOGY.md). Set the same "
-             "values in your slicer, or the colour change moves by a layer." % (
-                 _layers(profile)[1], _layers(profile)[0]))
-    L.append("")
-    L.append(slicer_steps(profile["slicer"], cc, p.get("multicolor", "filament-change")))
-    L.append("")
-    if len(parts) > 1 and "plate_3mf" in files:
+    single = p.get("multicolor") == "single-color"
+    lh, fl = _layers(profile)
+    if single:
+        L.append("## One colour")
+        L.append("")
+        L.append("Everything is printed in one filament. The artwork is engraved %.1f mm deep (down to Z = %.2f mm), "
+                 "so it reads as a recess without paint." % (face.top - face.floor, face.floor))
+        L.append("")
+        L.append("To colour it in afterwards:")
+        L.append("")
+        L.append("1. Use acrylic paint (or a paint marker) a little thinned with water, and a fine brush.")
+        L.append("2. Brush it into the engraving; overfilling is fine.")
+        L.append("3. Before it dries, wipe the flat top with a barely damp paper towel or scrape it with a card. "
+                 "The paint stays in the recess.")
+        L.append("4. Let it dry, then glue the parts together.")
+        L.append("")
+        L.append("Set the first layer to %.2f mm and the layers to %.2f mm in your slicer (as in TECHNOLOGY.md): "
+                 "the card slot and bumps are sized in whole layers of that height." % (fl, lh))
+        L.append("")
+    else:
+        L.append("## Two colours")
+        L.append("")
+        L.append("Colours chosen in the badge file: floor `%s` (shows in the engraving), top `%s`." % (
+            spec["colors"]["floor"], spec["colors"]["top"]))
+        L.append("The engraving is cut down to Z = %.2f mm. With your layer height, layers 1-%d are the floor colour "
+                 "and the colour change goes at the start of **layer %d**." % (face.floor, cc["layer"] - 1, cc["layer"]))
+        L.append("This assumes a first layer of %.2f mm and %.2f mm layers (from TECHNOLOGY.md). Set the same "
+                 "values in your slicer, or the colour change moves by a layer." % (fl, lh))
+        L.append("")
+        L.append(slicer_steps(profile["slicer"], cc, p.get("multicolor", "filament-change")))
+        L.append("")
+    if len(parts) > 1 and "plate_3mf" in files and not single:
         L.append("All parts on the plate change colour at the same layer. If you want the other part in one colour, "
                  "print `%s` separately." % rel(files[[x.name for x in parts if x.name != face.part][0] + "_stl"]))
         L.append("")
@@ -131,8 +150,9 @@ def write(path, spec, holder, face, parts, files, info, profile, warnings):
     L.append("")
     L.append("## Checks after printing")
     L.append("")
-    L.append("1. The card slides in and clicks past the bumps. If it is tight, sand the bumps lightly or raise "
-             "`fit.card_clearance` in TECHNOLOGY.md.")
+    L.append("1. The card slides in and clicks past the bumps. Hard to push in: lower `fit.card_grip` in "
+             "TECHNOLOGY.md by 0.05. Slides out on its own: raise it by 0.1. Rubs on the sides: raise "
+             "`fit.card_clearance` by 0.2.")
     if len(parts) > 1:
         L.append("2. The pins enter the front holes with light pressure. Too loose: glue them, or lower "
                  "`fit.pin_clearance`. Too tight: raise it.")

@@ -141,7 +141,10 @@ def main(argv=None):
     for k, v in r["files"].items():
         print("  %-10s %s" % (k, v))
     cc = r["colour_change"]
-    print("  colour change at the start of layer %d (Z %.2f mm)" % (cc["layer"], cc["z"]))
+    if r.get("single_colour"):
+        print("  one colour: no filament change")
+    else:
+        print("  colour change at the start of layer %d (Z %.2f mm)" % (cc["layer"], cc["z"]))
     print("  plate: %s on %s" % (r["plate_arrangement"] or "does not fit", r["printer"]))
     for w in r["warnings"]:
         print("  WARNING:", w)

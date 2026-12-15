@@ -66,8 +66,11 @@ def build(badge_path, holder_override=None, preview_only=False, regions=False, f
     cc = notes.colour_change(face.floor, profile)
     summary = [
         "parts: " + ", ".join("%s %.0fx%.0fx%.1f mm" % ((p.name,) + tuple(p.mesh.extents)) for p in parts),
-        "colour change: start of layer %d (Z %.2f mm) at %.2f mm layers, %s" % (
-            cc["layer"], cc["z"], profile["print"]["layer_height"], profile["slicer"]),
+        ("one colour: no filament change, engraving %.1f mm deep, %.2f mm layers, %s" % (
+            face.top - face.floor, profile["print"]["layer_height"], profile["slicer"])
+         if profile["printer"].get("multicolor") == "single-color" else
+         "colour change: start of layer %d (Z %.2f mm) at %.2f mm layers, %s" % (
+            cc["layer"], cc["z"], profile["print"]["layer_height"], profile["slicer"])),
         "plate: %s" % (info["arrangement"] or "does not fit"),
     ] + ["WARNING: " + w for w in warnings[:6]]
     files["preview"] = os.path.join(out_dir, "preview.png")
@@ -89,6 +92,7 @@ def build(badge_path, holder_override=None, preview_only=False, regions=False, f
         "plates": info["plates"],
         "parts": {p.name: [round(v, 2) for v in p.mesh.extents] for p in parts},
         "colour_change": cc,
+        "single_colour": profile["printer"].get("multicolor") == "single-color",
         "warnings": warnings,
         "files": {k: _rel(v) for k, v in files.items()},
         "seconds": round(time.time() - t0, 1),
