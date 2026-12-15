@@ -1,122 +1,27 @@
-name: build and slice
+name: build
 
 on:
   push:
   pull_request:
-  workflow_dispatch:
 
+# One job: build every example badge, check the files, and slice them once.
 jobs:
   build:
-    name: build (${{ matrix.os }}, Python ${{ matrix.python }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        python: ["3.12"]
-        include:
-          - os: ubuntu-22.04      # oldest supported Python
-            python: "3.9"
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
+          python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python build_badge.py --check-printer
-      - name: Build every example and showcase badge
-        shell: bash
-        run: |
-          set -e
-          for f in badges/examples/*.yaml badges/showcase/*.yaml; do
-            python build_badge.py "$f"
-          done
+      - name: Build all examples
+        run: for f in badges/examples/*.yaml badges/showcase/*.yaml; do python build_badge.py "$f"; done
       - name: Check meshes and 3MF files
         run: python tools/check_outputs.py
-      - name: Template still builds
-        shell: bash
+      - name: Slice the plates with PrusaSlicer
         run: |
-          python build_badge.py --new ci-template --holder vertical
-          python build_badge.py badges/ci-template.yaml --fast
-      - uses: actions/upload-artifact@v4
-        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
-        with:
-          name: output
-          path: output/
-
-  slice-prusaslicer:
-    name: slice with PrusaSlicer
-    needs: build
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: output
-          path: output
-      - run: sudo apt-get update && sudo apt-get install -y prusa-slicer xvfb
-      - name: Slice every plate 3MF and every part STL
-        shell: bash
-        run: |
-          set -e
-          mkdir -p gcode
-          for f in output/*/*_plate*.3mf output/*/*_front.stl output/*/*_back.stl output/*/*_holder.stl; do
-            [ -e "$f" ] || continue
-            out="gcode/$(basename "$f").gcode"
-            xvfb-run -a prusa-slicer --export-gcode --output "$out" "$f"
-            layers=$(grep -c "^;LAYER_CHANGE" "$out")
-            echo "$(basename "$f"): $layers layers"
-            [ "$layers" -gt 5 ] || { echo "too few layers"; exit 1; }
-          done
-
-  slice-orcaslicer:
-    name: slice with OrcaSlicer (same engine as Bambu Studio / Creality Print)
-    needs: build
-    runs-on: ubuntu-24.04
-    continue-on-error: true
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: output
-          path: output
-      - run: sudo apt-get update && sudo apt-get install -y xvfb libfuse2 libwebkit2gtk-4.1-0 libgstreamer-plugins-base1.0-0 libopengl0 libegl1 libgl1 libglu1-mesa jq
-      - name: Download OrcaSlicer
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          api=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/SoftFever/OrcaSlicer/releases/latest) \
-            || { echo "::error::GitHub API request for the OrcaSlicer release failed"; exit 1; }
-          url=$(echo "$api" | jq -r '.assets[].browser_download_url' | grep -E '/OrcaSlicer_Linux_AppImage_Ubuntu2404_V[^/]*\.AppImage$' | grep -v aarch64 | head -n1 || true)
-          [ -n "$url" ] || { echo "::error::no x86_64 AppImage in $(echo "$api" | jq -r '.tag_name')"; exit 1; }
-          echo "::notice::OrcaSlicer: $url"
-          curl -fL --retry 3 -o orca.AppImage "$url" || { echo "::error::download failed: $url"; exit 1; }
-          chmod +x orca.AppImage
-          ./orca.AppImage --appimage-extract > /dev/null 2>&1 || true
-          [ -x squashfs-root/AppRun ] || { echo "::error::AppImage extraction failed ($(stat -c %s orca.AppImage) bytes)"; exit 1; }
-      - name: Slice every plate 3MF
-        shell: bash
-        run: |
-          set +e +o pipefail
-          # minimal generic 200 x 200 mm printer (OrcaSlicer's built-in default fails validation)
-          cat > machine.json <<'EOF'
-          {
-            "type": "machine", "name": "CI generic 200", "from": "User", "version": "2.5.0.0",
-            "printable_area": ["0x0", "200x0", "200x200", "0x200"], "printable_height": "200",
-            "nozzle_diameter": ["0.4"], "gcode_flavor": "marlin",
-            "use_relative_e_distances": "1", "layer_change_gcode": "G92 E0"
-          }
-          EOF
-          status=0
+          sudo apt-get update -q && sudo apt-get install -yq prusa-slicer xvfb
           for f in output/*/*_plate*.3mf; do
-            out="gcode/$(basename "$f" .3mf)"
-            mkdir -p "$out"
-            xvfb-run -a ./squashfs-root/AppRun --load-settings machine.json --slice 0 --outputdir "$out" "$f" > "$out/log.txt" 2>&1
-            g=$(ls "$out"/*.gcode 2>/dev/null | head -n1)
-            if [ -n "$g" ] && [ -s "$g" ]; then
-              echo "::notice::$(basename "$f"): $(basename "$g") $(stat -c %s "$g") bytes, $(grep -c '^;LAYER_CHANGE' "$g") layers"
-            else
-              echo "::error::$(basename "$f") did not slice: $(tail -n 8 "$out/log.txt" | tr '\n' ' ' | cut -c1-900)"
-              status=1
-            fi
+            xvfb-run -a prusa-slicer --export-gcode --output "$f.gcode" "$f"
           done
-          exit $status

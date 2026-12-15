@@ -26,7 +26,7 @@ badgemaker/
 docs/ARTWORK.md           reference for every badge file key
 docs/images/              README pictures (copies of output/*/render.png)
 tools/check_outputs.py    mesh / 3MF / bed checks for built badges
-.github/workflows/        CI: build on 3 OSes, check, slice with PrusaSlicer + OrcaSlicer
+.github/workflows/        CI: build all examples, check them, slice with PrusaSlicer
 output/<name>/            generated, git-ignored
 ```
 

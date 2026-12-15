@@ -51,4 +51,4 @@ holder before you start:
 5. Update the holder tables in `README.md`, `.kiro/steering/product.md` and
    the `make-badge` skill, and copy the example's `render.png` to
    `docs/images/render-<example>.png` for the README gallery. CI
-   (`.github/workflows/build.yml`) builds and slices every example automatically.
+   (`.github/workflows/build.yml`) builds, checks and slices every example on each push.

@@ -1,6 +1,6 @@
 # CompanyBadgeMaker3D
 
-[![build and slice](https://github.com/MPaladin16/CompanyBadgeMaker3D/actions/workflows/build.yml/badge.svg)](https://github.com/MPaladin16/CompanyBadgeMaker3D/actions/workflows/build.yml)
+[![build](https://github.com/MPaladin16/CompanyBadgeMaker3D/actions/workflows/build.yml/badge.svg)](https://github.com/MPaladin16/CompanyBadgeMaker3D/actions/workflows/build.yml)
 
 Design a company badge / NFC card holder, preview it, and get STL and 3MF
 files sized for **your** printer. Pick one of three holder designs, type your
@@ -258,11 +258,9 @@ with 0.6 mm and larger, small text needs to be bigger and bolder.
 5. Assemble as described in `PRINT_NOTES.md`. For the two-part holders, press
    the front onto the pins of the back; glue them if the fit is loose.
 
-The generated files are tested on every push (see the badge at the top): all
-examples are built on Windows, macOS and Linux, every mesh is checked to be a
-single closed volume that sits on the bed, and the plates are sliced with
-PrusaSlicer and OrcaSlicer (the engine behind Bambu Studio and Creality
-Print). The parts were also sliced with CuraEngine during development.
+Every push builds all examples, checks that each part is a single closed
+volume sitting on the bed, and slices the plates with PrusaSlicer. All parts
+were also sliced with Cura (CuraEngine 5.13) during development.
 
 ## Troubleshooting
 
@@ -287,7 +285,7 @@ Print). The parts were also sliced with CuraEngine during development.
   [.kiro/skills/add-holder-design/SKILL.md](.kiro/skills/add-holder-design/SKILL.md)
   (works as a checklist without Kiro too), then run every example with
   `--holder <yours>` and `python tools/check_outputs.py`.
-- Pull requests run the same build and slice checks as above.
+- Pull requests run the same build check as above.
 
 ## License
 
