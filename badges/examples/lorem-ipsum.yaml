@@ -1,0 +1,36 @@
+# Neutral starter badge: placeholder text and a generic avatar icon.
+# Copy it, replace the text, and you have a badge.
+name: lorem-ipsum
+holder: classic
+material: PLA
+colors:
+  floor: "#2b2d42"   # dark slate
+  top: "#edf2f4"     # off-white
+
+artwork:
+  - type: text
+    text: "LOREM\nIPSUM"
+    font: Montserrat-Black.ttf
+    tracking: 0.06
+    region: title
+    align: left
+
+  - type: text
+    text: Dolor Sit Amet
+    font: Barlow-SemiBold.ttf
+    region: subtitle
+    align: left
+
+  - type: shape
+    shape: person
+    region: icon
+
+  - type: text
+    text: ID 0000
+    font: Barlow-Bold.ttf
+    region: footer
+    align: left
+
+  - type: border
+    inset: 1.4
+    width: 0.8

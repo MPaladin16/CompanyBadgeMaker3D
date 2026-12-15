@@ -9,7 +9,7 @@ colors:
 artwork:
   - type: text
     text: ACME ROBOTICS
-    font: Arial Black
+    font: Montserrat-Black.ttf
     tracking: 0.12
     region: title
     invert: true      # engrave a banner around the letters, letters stay raised

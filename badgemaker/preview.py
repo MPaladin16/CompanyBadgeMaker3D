@@ -120,13 +120,23 @@ def rasterize(mesh, face_rgb, elev=35, azim=-25, width=900, z_scale=2.0, bg=(1, 
     return img
 
 
-def view3d_panel(ax, mesh, face, colors):
+def _face_colours(mesh, face, colors):
     zmax = mesh.triangles[:, :, 2].max(axis=1)
     is_floor = zmax <= face.floor + 1e-3
-    rgb = np.where(is_floor[:, None], np.array(to_rgb(colors["floor"])), np.array(to_rgb(colors["top"])))
-    ax.imshow(rasterize(mesh, rgb))
+    return np.where(is_floor[:, None], np.array(to_rgb(colors["floor"])), np.array(to_rgb(colors["top"])))
+
+
+def save_render(path, mesh, face, colors, width=1100):
+    """render.png: just the 3D view of the face part, for READMEs and galleries."""
+    from PIL import Image
+    img = rasterize(mesh, _face_colours(mesh, face, colors), elev=58, azim=-20, width=width, z_scale=1.0)
+    Image.fromarray((img * 255).astype(np.uint8)).save(path)
+
+
+def view3d_panel(ax, mesh, face, colors):
+    ax.imshow(rasterize(mesh, _face_colours(mesh, face, colors), elev=52, azim=-22, z_scale=1.5))
     ax.set_axis_off()
-    ax.set_title("3D view of the %s (height x2)" % face.part, fontsize=9)
+    ax.set_title("3D view of the %s (height x1.5)" % face.part, fontsize=9)
 
 
 def height_panel(ax, mesh, title):
@@ -166,12 +176,12 @@ def bed_panel(ax, placed, info, printer_name):
         c = mesh.bounds.mean(axis=0)
         ax.text(c[0], c[1], name, ha="center", va="center", fontsize=8, color="white", weight="bold")
     _mm_axes(ax, (0, 0, bx, by), pad=5)
-    ok = "fits" if info["fits"] else "DOES NOT FIT"
+    ok = "fits" if info["fits"] else ("plate 1 of %d" % info["plates"] if info["arrangement"] else "DOES NOT FIT")
     ax.set_title("%s bed %d x %d mm: %s" % (printer_name, bx, by, ok), fontsize=9,
-                 color="k" if info["fits"] else "#c00000")
+                 color="k" if info["arrangement"] else "#c00000")
 
 
-def render(path, spec, holder, face, engrave, thin, parts, placed, info, profile, summary_lines,
+def render(path, spec, holder, face, engrave, thin, parts, plates, info, profile, summary_lines,
            regions=False, fast=False):
     fig = plt.figure(figsize=(14, 9.5))
     gs = fig.add_gridspec(2, 2, width_ratios=[1.25, 1], height_ratios=[1, 1], hspace=0.28, wspace=0.12)
@@ -186,7 +196,7 @@ def render(path, spec, holder, face, engrave, thin, parts, placed, info, profile
     others = [p for p in parts if p.name != face.part]
     hp = others[0] if others else parts[0]
     height_panel(fig.add_subplot(gs[1, 0]), hp.mesh, "%s, top view coloured by height" % hp.name)
-    bed_panel(fig.add_subplot(gs[1, 1]), placed, info, profile["printer"]["name"])
+    bed_panel(fig.add_subplot(gs[1, 1]), plates[0], info, profile["printer"]["name"])
     fig.suptitle("%s  |  holder: %s" % (spec["name"], holder.info.title), fontsize=12, weight="bold")
     fig.text(0.01, 0.005, "\n".join(summary_lines), fontsize=8, family="monospace", va="bottom")
     fig.savefig(path, dpi=110, bbox_inches="tight")

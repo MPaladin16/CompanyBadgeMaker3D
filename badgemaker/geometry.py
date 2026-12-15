@@ -171,28 +171,65 @@ def thin_parts(g, width):
 
 # ---------- 3D -------------------------------------------------------------
 def extrude(g, z0, z1, min_area=0.01):
-    meshes = []
-    for p in polys(g):
+    """Extrudes 2D geometry between z0 and z1 with manifold3d, which always
+    returns a closed volume (glyph outlines that touch themselves or nearly
+    overlap break trimesh's own extrusion)."""
+    import manifold3d as m3
+    from shapely.geometry.polygon import orient
+
+    contours = []
+    for p in polys(g.buffer(0)):
         if p.area < min_area:
             continue
-        p = p.buffer(0)
-        for q in polys(p):
-            meshes.append(trimesh.creation.extrude_polygon(q, z1 - z0).apply_translation([0, 0, z0]))
-    return trimesh.util.concatenate(meshes) if meshes else None
+        p = orient(p, 1.0)                  # outer CCW, holes CW (positive fill rule)
+        contours.append(np.asarray(p.exterior.coords)[:-1])
+        contours += [np.asarray(r.coords)[:-1] for r in p.interiors]
+    if not contours:
+        return None
+    solid = m3.Manifold.extrude(m3.CrossSection(contours), z1 - z0).translate((0.0, 0.0, z0))
+    return _from_manifold(solid)
+
+
+# Booleans run directly in manifold3d. Its meshes are always closed and
+# consistently wound, which is what every slicer needs.
+def _to_manifold(mesh):
+    import manifold3d as m3
+    m = m3.Manifold(m3.Mesh(vert_properties=np.asarray(mesh.vertices, dtype=np.float32),
+                            tri_verts=np.asarray(mesh.faces, dtype=np.uint32)))
+    if m.status() != m3.Error.NoError:
+        mesh = mesh.copy()
+        mesh.merge_vertices()
+        trimesh.repair.fix_normals(mesh)
+        m = m3.Manifold(m3.Mesh(vert_properties=np.asarray(mesh.vertices, dtype=np.float32),
+                                tri_verts=np.asarray(mesh.faces, dtype=np.uint32)))
+        if m.status() != m3.Error.NoError:
+            raise RuntimeError("mesh is not a closed volume (%s)" % m.status())
+    return m
+
+
+def _from_manifold(m):
+    mesh = m.to_mesh()
+    if len(mesh.tri_verts) == 0:
+        return None
+    return trimesh.Trimesh(np.asarray(mesh.vert_properties, dtype=np.float64)[:, :3],
+                           np.asarray(mesh.tri_verts, dtype=np.int64), process=False)
 
 
 def boolean_union(meshes):
     meshes = [m for m in meshes if m is not None]
     if len(meshes) == 1:
         return meshes[0]
-    return trimesh.boolean.union(meshes, engine="manifold")
+    import manifold3d as m3
+    return _from_manifold(m3.Manifold.batch_boolean([_to_manifold(m) for m in meshes], m3.OpType.Add))
 
 
 def boolean_difference(a, cutters):
     cutters = [c for c in cutters if c is not None]
     if not cutters:
         return a
-    return trimesh.boolean.difference([a] + cutters, engine="manifold")
+    import manifold3d as m3
+    cut = m3.Manifold.batch_boolean([_to_manifold(c) for c in cutters], m3.OpType.Add)
+    return _from_manifold(_to_manifold(a) - cut)
 
 
 def cylinder(cx, cy, d, z0, z1, sections=40):

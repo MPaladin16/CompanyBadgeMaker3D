@@ -23,8 +23,9 @@ holder before you start:
    supports. If they point to a published design, take ideas and credit it in
    `inspired_by`; do not copy its files unless its licence allows it.
 2. Create `badgemaker/holders/<key>.py` with a `HolderInfo` (key, title,
-   summary, parts, inspired_by, options) and the methods `face()`, `parts()`,
-   `assembly()`.
+   summary, parts, inspired_by, options) and the methods `face()`,
+   `parts(engrave, floor)` and `assembly()`. `floor` is `face.floor` moved onto the
+   user's layer grid; cut the engraving down to it, not to a constant.
 3. `face()` must return the standard regions `title`, `subtitle`, `icon`,
    `footer`, `full` (or map them with `aliases`), a `keepout` covering holes,
    windows and pins, and `floor` = the z the engraving is cut to.
@@ -38,13 +39,16 @@ holder before you start:
 ## Verify
 
 1. `python build_badge.py --list holders` and `--list regions --holder <key>`.
-2. `python build_badge.py badges/examples/<example>.yaml`: no errors, parts
-   watertight (no warning), fits the bed. Look at `preview.png`.
+2. `python build_badge.py badges/examples/<example>.yaml`, then
+   `python tools/check_outputs.py output/<example>`: closed single-body meshes,
+   on the bed, valid 3MF, no thin walls. Look at `preview.png` and `render.png`.
 3. Build every other example with `--holder <key>` and check the artwork lands
-   sensibly.
+   sensibly. Build with a small-bed profile too (`--technology` with a copy of
+   TECHNOLOGY.md set to a 180 x 180 bed) and check the plate layout.
 4. Check the card fit numerically: section the mesh with `trimesh`
    (`mesh.section(...)` or ray casts) at the card plane and confirm the pocket
    is card size + clearance and the retention features overlap the card.
 5. Update the holder tables in `README.md`, `.kiro/steering/product.md` and
-   the `make-badge` skill, and render `docs/images/holder-<key>.png` (copy the
-   example's `preview.png`).
+   the `make-badge` skill, and copy the example's `render.png` to
+   `docs/images/render-<example>.png` for the README gallery. CI
+   (`.github/workflows/build.yml`) builds and slices every example automatically.

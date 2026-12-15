@@ -69,7 +69,8 @@ def _profile_block(text):
     return m.group(1)
 
 
-def load_profile(path=TECHNOLOGY_MD):
+def load_profile(path=None):
+    path = path or os.environ.get("BADGEMAKER_TECHNOLOGY") or TECHNOLOGY_MD
     if not os.path.exists(path):
         print("note: %s not found, using the default printer profile" % path)
         return copy.deepcopy(DEFAULT_PROFILE)

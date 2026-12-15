@@ -15,12 +15,12 @@ artwork:
   - type: text
     text: COMPANY
     tracking: 0.08        # letter spacing, fraction of the font size
-    font: Arial Black     # family name, "Family Bold", or a .ttf path (falls back to DejaVu Sans Bold)
+    font: Montserrat-Black.ttf   # bundled; or a system font: Arial Black, "Segoe UI Bold", [Arial Black, Montserrat-Black.ttf]
     region: title
 
   - type: text
     text: Your Name
-    font: Arial Bold
+    font: Barlow-SemiBold.ttf
     tracking: 0.06
     region: subtitle
 

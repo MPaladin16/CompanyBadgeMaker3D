@@ -1,0 +1,30 @@
+# Unofficial mock-up (see README.md in this folder). No logo, text and generic icon only.
+name: showcase-nvidia
+holder: rail
+material: PETG
+colors:
+  floor: "#111111"   # black
+  top: "#76b900"     # green
+
+artwork:
+  - type: text
+    text: NVIDIA
+    font: Montserrat-Black.ttf
+    tracking: 0.14
+    region: title
+    invert: true
+    pad: 1.0
+
+  - type: text
+    text: GPU LAB
+    font: Montserrat-Bold.ttf
+    tracking: 0.06
+    region: subtitle
+    align: left
+
+  - type: text
+    text: AI
+    font: Montserrat-Black.ttf
+    tracking: 0.08
+    region: icon
+    align: right

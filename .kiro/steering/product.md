@@ -33,3 +33,5 @@ colours, holder), not in code terms. Show the preview after every change.
 - A user's badges live in `badges/<name>.yaml`. `badges/examples/` holds the
   shipped examples; copy one instead of editing it, unless the user asks.
 - Do not commit `output/` or personal logos the user has not agreed to publish.
+- `badges/showcase/` holds unofficial mock-ups for big companies: text and
+  generic icons only, never their logos.

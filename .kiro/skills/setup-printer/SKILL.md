@@ -17,7 +17,9 @@ Ask only what you cannot look up. Most users know the printer model and slicer.
 
 1. Printer model (for example "Prusa MK4", "Bambu Lab A1", "Ender 3 V3").
 2. Slicer: Cura, PrusaSlicer, OrcaSlicer, Bambu Studio, or other.
-3. Nozzle size (default 0.4 mm) and usual layer height (default 0.2 mm).
+3. Nozzle size (default 0.4 mm) and usual layer height (default 0.2 mm), and the
+   first layer height their slicer profile uses (it sets the colour-change layer).
+   With a 0.6 mm or larger nozzle, warn that small text must be bigger and bolder.
 4. How they do two colours: manual filament change (pause), a multi-material
    unit (AMS, MMU, CFS, ...), or single colour only.
 5. Materials they print (PLA, PETG, ...) and their usual temperatures, if they
@@ -47,8 +49,9 @@ Ask only what you cannot look up. Most users know the printer model and slicer.
 
 1. Run `python build_badge.py --check-printer`. It must print
    `TECHNOLOGY.md OK` and show each holder as `fits`. Fix any error it reports.
-2. If a holder is `TOO BIG FOR BED`, tell the user which one. That holder can
-   still be printed part by part only if each part fits.
+2. If a holder is `TOO BIG FOR BED`, tell the user which one; it cannot be
+   printed on this printer. When the parts of a holder only fit one at a time, the
+   build writes one `_plate-<part>.3mf` per part automatically.
 3. Rebuild the user's badges so their outputs match the new printer:
    `python build_badge.py badges/<name>.yaml` for each file in `badges/`
    (not `examples/`, not `_template.yaml`).

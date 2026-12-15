@@ -75,7 +75,7 @@ def cmd_new(name, holder):
 def cmd_check():
     p = load_profile()
     pr = p["printer"]
-    print("TECHNOLOGY.md OK")
+    print("%s OK" % os.path.basename(os.environ.get("BADGEMAKER_TECHNOLOGY", "TECHNOLOGY.md")))
     print("  printer   %s, bed %s x %s mm, max height %s mm, nozzle %s mm" % (
         pr["name"], pr["bed"][0], pr["bed"][1], pr["max_height"], pr["nozzle"]))
     print("  slicer    %s, colour mode %s" % (p["slicer"], pr["multicolor"]))
@@ -83,11 +83,11 @@ def cmd_check():
     print("  fit       pin clearance %s mm, card clearance %s mm" % (
         p["fit"]["pin_clearance"], p["fit"]["card_clearance"]))
     from badgemaker.holders import HOLDERS, get_holder
-    from badgemaker.notes import colour_change
+    from badgemaker.notes import colour_change, snap_floor
     for k in HOLDERS:
         h = get_holder(k, {}, p)
         f = h.face()
-        cc = colour_change(f.floor, p)
+        cc = colour_change(snap_floor(f.floor, f.top, p), p)
         w, d = f.outline.bounds[2], f.outline.bounds[3]
         ux, uy = pr["bed"][0] - 2 * pr["bed_margin"], pr["bed"][1] - 2 * pr["bed_margin"]
         ok = (w <= ux and d <= uy) or (d <= ux and w <= uy)
@@ -105,7 +105,11 @@ def main(argv=None):
     ap.add_argument("--list", metavar="WHAT", help="holders, shapes, elements, fonts or regions")
     ap.add_argument("--new", metavar="NAME", help="create badges/NAME.yaml from the template")
     ap.add_argument("--check-printer", action="store_true", help="validate TECHNOLOGY.md")
+    ap.add_argument("--technology", metavar="FILE", help="use another printer profile file instead of TECHNOLOGY.md")
+    ap.add_argument("--out", metavar="DIR", help="output folder (default: output/)")
     a = ap.parse_args(argv)
+    if a.technology:
+        os.environ["BADGEMAKER_TECHNOLOGY"] = os.path.abspath(a.technology)
     try:
         if a.list:
             return cmd_list(a.list, a.holder)
@@ -117,7 +121,8 @@ def main(argv=None):
             ap.print_help()
             return 1
         from badgemaker.build import build
-        r = build(a.badge, a.holder, a.preview_only, a.regions, a.fast)
+        kw = {"out_root": os.path.abspath(a.out)} if a.out else {}
+        r = build(a.badge, a.holder, a.preview_only, a.regions, a.fast, **kw)
     except ConfigError as e:
         print("error:", e, file=sys.stderr)
         return 2

@@ -9,9 +9,10 @@ build_badge.py            CLI entry point (build, --new, --list, --check-printer
 TECHNOLOGY.md             the user's printer profile (YAML block) + printer notes
 badges/
   _template.yaml          starting point for `--new`
-  examples/               shipped example badges, one per holder
+  examples/               neutral examples, one per holder (also the README gallery)
+  showcase/               unofficial big-company mock-ups (text + generic icons)
   <name>.yaml             the user's own badges
-assets/                   logos (PNG/JPG) and optional fonts (assets/fonts/)
+assets/                   logos (PNG/JPG); fonts/ holds bundled OFL fonts (Montserrat, Barlow)
 badgemaker/
   config.py               TECHNOLOGY.md + badge file loading and validation
   fonts.py                cross-platform font lookup with fallback
@@ -23,6 +24,9 @@ badgemaker/
   notes.py                PRINT_NOTES.md from the printer profile
   build.py                pipeline: profile + badge -> output/<name>/
 docs/ARTWORK.md           reference for every badge file key
+docs/images/              README pictures (copies of output/*/render.png)
+tools/check_outputs.py    mesh / 3MF / bed checks for built badges
+.github/workflows/        CI: build on 3 OSes, check, slice with PrusaSlicer + OrcaSlicer
 output/<name>/            generated, git-ignored
 ```
 
@@ -36,6 +40,8 @@ python build_badge.py badges/<name>.yaml --holder rail   try another holder
 python build_badge.py --new <name> --holder classic      new badge from the template
 python build_badge.py --list holders|regions|shapes|elements|fonts
 python build_badge.py --check-printer
+python build_badge.py BADGE.yaml --technology FILE --out DIR   other printer profile / output dir
+python tools/check_outputs.py [output/<name> ...]               verify built files
 ```
 
 Each build writes `output/<name>/build.json` with warnings, part sizes, the
@@ -47,4 +53,7 @@ colour-change layer and file paths. Read it instead of parsing console output.
 - All geometry in millimetres; faces are 2D shapely geometry, parts are
   watertight trimesh meshes in print orientation (z = 0 on the bed).
 - User mistakes raise `ConfigError` with a message that says how to fix them.
-- Booleans use `engine="manifold"` via `geometry.boolean_union/difference`.
+- Extrusions and booleans go through manifold3d (`geometry.extrude`,
+  `boolean_union`, `boolean_difference`), which always returns closed volumes.
+- After changing geometry code, rebuild every file in `badges/examples` and
+  `badges/showcase` and run `python tools/check_outputs.py`.

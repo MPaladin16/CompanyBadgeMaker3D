@@ -50,7 +50,7 @@ proportions. Optional keys:
 | `height` | none | Fixed height in mm instead of filling the box (shrinks if too wide). |
 | `rotate` | `0` | Degrees, counter-clockwise (text, shape). |
 | `stretch` | `false` | Fill the box exactly, distorting proportions. |
-| `invert` | `false` | Engrave a banner around the element; the element itself stays raised. |
+| `invert` | `false` | Engrave a banner that fills the box; the element itself stays raised. |
 | `pad`, `radius` | `1.5`, `1.0` | Banner margin and corner radius when `invert: true`. |
 | `clearance` | `1.5` | How far decorations stay away from this element. |
 
@@ -63,14 +63,18 @@ prints a warning.
 ```yaml
 - type: text
   text: "ACME\nROBOTICS"   # \n for a second line
-  font: Arial Black        # family, "Family Bold", file name (ariblk.ttf) or path
+  font: Montserrat-Black.ttf   # bundled file, system family ("Arial Black", "Segoe UI Bold"), path,
+                               # or a list tried in order: [Arial Black, Montserrat-Black.ttf]
   tracking: 0.05           # extra letter spacing as a fraction of the font size
   line_spacing: 1.25
   region: title
 ```
 Fonts are looked up in `assets/fonts/` first, then on the system
-(`python build_badge.py --list fonts`). If the font is missing, DejaVu Sans
-Bold is used and the build warns. Bold fonts print best below 6 mm.
+(`python build_badge.py --list fonts`). Bundled: `Montserrat-Black.ttf`,
+`Montserrat-Bold.ttf`, `Barlow-SemiBold.ttf`, `Barlow-Bold.ttf` (SIL Open Font
+License), the same on every OS. Without `font`, Montserrat Bold is used. If
+no listed font is found, Montserrat Bold is used and the build warns. Bold
+fonts print best below 6 mm.
 
 ### image
 ```yaml
@@ -86,7 +90,7 @@ wide. To use an SVG, export it to PNG first.
 ### shape
 ```yaml
 - type: shape
-  shape: star              # star, heart, bolt, chevrons, hexagon, spider-mask
+  shape: star              # star, heart, bolt, chevrons, hexagon, person, gear, globe, chip, spider-mask
   outline: 0.8             # optional: line width for an outline instead of a filled shape
   region: icon
 ```

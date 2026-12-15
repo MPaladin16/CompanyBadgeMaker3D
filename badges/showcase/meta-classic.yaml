@@ -1,0 +1,36 @@
+# Unofficial mock-up (see README.md in this folder). No logo, text and generic icon only.
+name: showcase-meta
+holder: classic
+material: PETG
+colors:
+  floor: "#0866ff"   # blue
+  top: "#f5f6f7"     # white
+
+artwork:
+  - type: text
+    text: Meta
+    font: Montserrat-Bold.ttf
+    region: title
+    align: left
+
+  - type: text
+    text: REALITY LABS
+    font: Barlow-SemiBold.ttf
+    tracking: 0.08
+    region: subtitle
+    align: left
+
+  - type: shape
+    shape: globe
+    region: icon
+
+  - type: text
+    text: XR TEAM
+    font: Montserrat-Bold.ttf
+    tracking: 0.06
+    region: footer
+    align: left
+
+  - type: border
+    inset: 1.4
+    width: 0.8

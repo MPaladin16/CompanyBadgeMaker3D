@@ -11,14 +11,14 @@ artwork:
   # this text element with:  - {type: image, file: assets/fer_logo.png, box: [10, 30.5, 62, 48.5]}
   - type: text
     text: FER
-    font: Arial Black
+    font: [Arial Black, Montserrat-Black.ttf]
     tracking: 0.09
     region: title
     align: left
 
   - type: text
     text: XR SPIDERMAN
-    font: Bahnschrift
+    font: [Bahnschrift, Barlow-SemiBold.ttf]
     region: subtitle
     align: left
 

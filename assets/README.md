@@ -11,6 +11,8 @@ Put logos here and reference them from a badge file:
 Logos work best as PNG with dark artwork on a white or transparent
 background, at least 500 px wide.
 
-`fonts/` is searched before the system fonts. Only commit fonts whose licence
-allows redistribution (for example SIL Open Font License fonts from Google
-Fonts), and only commit company logos you are allowed to publish.
+`fonts/` is searched before the system fonts. It ships Montserrat
+(https://github.com/JulietaUla/Montserrat) and Barlow
+(https://github.com/jpt/barlow), both under the SIL Open Font License 1.1
+(`*-OFL.txt`). Only add fonts whose licence allows redistribution, and only
+commit company logos you are allowed to publish.

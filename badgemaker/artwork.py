@@ -67,12 +67,55 @@ def _spider_mask():
     return G.union([outline, eyes, face])
 
 
+def _person():
+    """Generic user / avatar icon: head and shoulders inside a ring."""
+    ring = Point(0, 0).buffer(10, 96).difference(Point(0, 0).buffer(8.8, 96))
+    head = Point(0, 2.6).buffer(3.4, 64)
+    body = affinity.scale(Point(0, 0).buffer(1, 96), 6.2, 4.6).intersection(box(-7, -10, 7, 0))
+    body = affinity.translate(body, 0, -2.2).intersection(Point(0, 0).buffer(8.8, 96))
+    gap = Point(0, 2.6).buffer(4.5, 64)
+    return G.union([ring, head, body.difference(gap)])
+
+
+def _gear(teeth=10):
+    base = Point(0, 0).buffer(7.2, 96)
+    tooth = box(-1.5, 6.5, 1.5, 10)
+    gear = G.union([base] + [affinity.rotate(tooth, i * 360.0 / teeth, origin=(0, 0)) for i in range(teeth)])
+    return gear.buffer(0.3).buffer(-0.3).difference(Point(0, 0).buffer(3.2, 64))
+
+
+def _globe():
+    """Line-art globe: outline, equator, two parallels, two meridians."""
+    w = 0.9
+    c = Point(0, 0).buffer(10, 96)
+    lines = [c.boundary,
+             LineString([(-10, 0), (10, 0)]),
+             LineString([(-10, 5), (10, 5)]), LineString([(-10, -5), (10, -5)]),
+             LineString([(0, -10), (0, 10)]),
+             affinity.scale(c, 0.45, 1).boundary]
+    return G.union(lines).buffer(w / 2).intersection(c.buffer(w / 2))
+
+
+def _chip():
+    """Generic microchip icon: body with a notch and 4 x 4 pins."""
+    body = G.rounded_rect(-6, -6, 6, 6, 1.0).difference(Point(-3.6, 3.6).buffer(1.0, 32))
+    pins = []
+    for t in (-3.6, -1.2, 1.2, 3.6):
+        pins += [box(t - 0.7, 6.6, t + 0.7, 9.5), box(t - 0.7, -9.5, t + 0.7, -6.6),
+                 box(6.6, t - 0.7, 9.5, t + 0.7), box(-9.5, t - 0.7, -6.6, t + 0.7)]
+    return G.union([body] + pins)
+
+
 SHAPES = {
     "star": _star,
     "heart": _heart,
     "bolt": _bolt,
     "chevrons": _chevrons,
     "hexagon": _hexagon,
+    "person": _person,
+    "gear": _gear,
+    "globe": _globe,
+    "chip": _chip,
     "spider-mask": _spider_mask,
 }
 
@@ -286,7 +329,13 @@ def compose(face, elements, base_dir, nozzle):
         if el["type"] not in SOLID:
             continue
         try:
-            g = G.clean(BUILDERS[el["type"]](el, face, base_dir, warnings))
+            src = el
+            if el.get("invert"):
+                # the banner, not the bare element, should fill the box
+                pad = float(el.get("pad", 1.5))
+                x0, y0, x1, y1 = _box(el, face)
+                src = dict(el, box=[x0 + pad, y0 + pad, x1 - pad, y1 - pad])
+            g = G.clean(BUILDERS[el["type"]](src, face, base_dir, warnings))
         except ConfigError as e:
             raise ConfigError("%s: %s" % (label(el, i), e))
         if el.get("invert"):

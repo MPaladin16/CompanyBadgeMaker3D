@@ -11,13 +11,13 @@ colors:
 artwork:
   - type: text
     text: ACME
-    font: Arial Black
+    font: Montserrat-Black.ttf
     tracking: 0.1
     region: title
 
   - type: text
     text: ROBOTICS LAB
-    font: Bahnschrift
+    font: Barlow-SemiBold.ttf
     region: subtitle
 
   - type: shape
@@ -31,7 +31,7 @@ artwork:
 
   - type: text
     text: VISITOR
-    font: Bahnschrift
+    font: Barlow-SemiBold.ttf
     region: footer
 
   - type: border

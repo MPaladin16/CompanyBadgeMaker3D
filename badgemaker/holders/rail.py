@@ -70,7 +70,7 @@ class Rail(Holder):
             aliases={"left": "subtitle", "right": "icon", "logo": "icon", "footer": "subtitle", "top": "title"},
         )
 
-    def build(self, engrave):
+    def build(self, engrave, floor):
         z0 = FLOOR_T + GAP
         body = G.extrude(self.outline.difference(self.hole), 0, self.top)
         low = G.extrude(self.slot, FLOOR_T, z0 + 0.01)
@@ -83,11 +83,12 @@ class Rail(Holder):
         bumps = [G.cylinder(self.L - 1.75, y, BUMP_D, FLOOR_T - 0.01, FLOOR_T + BUMP_H)
                  for y in (WALL + 12, self.card_top - 12)]
         body = G.boolean_union([body] + bumps)
-        cutter = G.extrude(engrave, self.top - ENGRAVE_DEPTH, self.top + 0.5)
+        cutter = G.extrude(engrave, floor, self.top + 0.5)
         return G.boolean_difference(body, [cutter])
 
-    def parts(self, engrave):
-        return [Part("holder", self.build(engrave), "flat side on the bed, lips up")]
+    def parts(self, engrave, floor=None):
+        floor = self.top - ENGRAVE_DEPTH if floor is None else floor
+        return [Part("holder", self.build(engrave, floor), "flat side on the bed, lips up")]
 
     def assembly(self):
         return "\n".join([

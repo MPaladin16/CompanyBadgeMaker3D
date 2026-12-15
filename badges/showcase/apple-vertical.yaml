@@ -1,0 +1,27 @@
+# Unofficial mock-up (see README.md in this folder). No logo, type only.
+name: showcase-apple
+holder: vertical
+holder_options:
+  window_height: 56
+material: PLA
+colors:
+  floor: "#1d1d1f"   # space grey / black
+  top: "#f5f5f7"     # white
+
+artwork:
+  - type: text
+    text: Apple
+    font: Montserrat-Bold.ttf
+    region: title
+
+  - type: text
+    text: Cupertino
+    font: Montserrat-Bold.ttf
+    region: subtitle
+    height: 6.5
+
+  - type: text
+    text: EMPLOYEE
+    font: Barlow-Bold.ttf
+    tracking: 0.15
+    region: footer

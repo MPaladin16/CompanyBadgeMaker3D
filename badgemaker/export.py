@@ -1,4 +1,11 @@
-"""Plate layout on the user's bed and STL / 3MF export."""
+"""Plate layout on the user's bed and STL / 3MF export.
+
+All parts go on one plate when they fit. When they do not fit together,
+each part gets its own plate (and its own 3MF) so every file opens centred
+on the bed in any slicer.
+"""
+import os
+
 import numpy as np
 import trimesh
 
@@ -17,25 +24,8 @@ def _to_origin(mesh):
     return m
 
 
-def layout(parts, profile):
-    """Places all parts on one plate, centred on the bed (bed coordinates,
-    origin at the front-left corner). Tries side by side, stacked, and both
-    with the parts turned 90 degrees.
-
-    Returns (placed_meshes {name: mesh}, info dict)."""
-    bx, by = profile["printer"]["bed"]
-    m = profile["printer"]["bed_margin"]
-    ux, uy = bx - 2 * m, by - 2 * m
-    info = {"bed": [bx, by], "fits": False, "arrangement": None, "problems": []}
-    for p in parts:
-        h = p.mesh.extents[2]
-        if h > profile["printer"]["max_height"]:
-            info["problems"].append("%s is %.1f mm tall, more than the printer's max height" % (p.name, h))
-        w, d = sorted(p.mesh.extents[:2])
-        if w > min(ux, uy) or d > max(ux, uy):
-            info["problems"].append("%s (%.0f x %.0f mm) does not fit on the %d x %d mm bed even when turned"
-                                    % (p.name, p.mesh.extents[0], p.mesh.extents[1], bx, by))
-
+def _arrange(parts, bx, by, ux, uy):
+    """One plate with all parts, or None. Bed coordinates, centred."""
     for rotate in (False, True):
         meshes = [_to_origin(_rot_z90(p.mesh) if rotate else p.mesh) for p in parts]
         ext = [mm.extents[:2] for mm in meshes]
@@ -58,34 +48,71 @@ def layout(parts, profile):
                         q.apply_translation([x + (w - e[0]) / 2, y, 0])
                         y += e[1] + GAP
                     placed[p.name] = q
-                info.update(fits=True, arrangement="%s%s" % (mode, ", turned 90°" if rotate else ""),
-                            size=[round(w, 1), round(h, 1)])
-                return placed, info
-    # does not fit together: lay out side by side anyway, user prints part by part
-    placed, x = {}, 0.0
+                arrangement = mode if len(parts) > 1 else "single part"
+                return placed, arrangement + (", turned 90°" if rotate else "")
+    return None, None
+
+
+def layout(parts, profile):
+    """Returns (plates, info). plates is a list of {part name: placed mesh}."""
+    bx, by = profile["printer"]["bed"]
+    m = profile["printer"]["bed_margin"]
+    ux, uy = bx - 2 * m, by - 2 * m
+    info = {"bed": [bx, by], "fits": False, "arrangement": None, "plates": 0, "problems": []}
     for p in parts:
-        q = _to_origin(p.mesh)
-        q.apply_translation([x, 0, 0])
-        x += q.extents[0] + GAP
-        placed[p.name] = q
-    info["problems"].append("the parts do not fit on one %d x %d mm plate; print the per-part STL files one at a time"
-                            % (bx, by))
-    return placed, info
+        h = p.mesh.extents[2]
+        if h > profile["printer"]["max_height"]:
+            info["problems"].append("%s is %.1f mm tall, more than the printer's max height" % (p.name, h))
+        w, d = sorted(p.mesh.extents[:2])
+        if w > min(ux, uy) or d > max(ux, uy):
+            info["problems"].append("%s (%.0f x %.0f mm) does not fit on the %d x %d mm bed even when turned"
+                                    % (p.name, p.mesh.extents[0], p.mesh.extents[1], bx, by))
+
+    placed, arrangement = _arrange(parts, bx, by, ux, uy)
+    if placed:
+        info.update(fits=True, arrangement=arrangement, plates=1)
+        return [placed], info
+
+    plates = []
+    for p in parts:
+        one, _ = _arrange([p], bx, by, ux, uy)
+        if one is None:                      # too big even alone: keep it at the origin
+            one = {p.name: _to_origin(p.mesh)}
+        plates.append(one)
+    fits_alone = not any("even when turned" in s for s in info["problems"])
+    info.update(fits=False, plates=len(plates),
+                arrangement="one plate per part" if fits_alone else None)
+    if fits_alone:
+        info["problems"].append("the parts do not fit on one %d x %d mm plate together, so each part has its own "
+                                "plate file" % (bx, by))
+    return plates, info
 
 
-def export_all(parts, placed, out_dir, name):
-    import os
+def _export_plate(placed, base, name, stl=True):
+    files = {}
+    if stl:
+        files["stl"] = base + ".stl"
+        trimesh.util.concatenate(list(placed.values())).export(files["stl"])
+    scene = trimesh.Scene()
+    for pname, mesh in placed.items():
+        scene.add_geometry(mesh, node_name="%s_%s" % (name, pname), geom_name="%s_%s" % (name, pname))
+    files["3mf"] = base + ".3mf"
+    scene.export(files["3mf"])
+    return files
+
+
+def export_all(parts, plates, out_dir, name):
     files = {}
     for p in parts:
         path = os.path.join(out_dir, "%s_%s.stl" % (name, p.name))
         _to_origin(p.mesh).export(path)
         files[p.name + "_stl"] = path
-    plate = trimesh.util.concatenate(list(placed.values()))
-    files["plate_stl"] = os.path.join(out_dir, "%s_plate.stl" % name)
-    plate.export(files["plate_stl"])
-    scene = trimesh.Scene()
-    for pname, mesh in placed.items():
-        scene.add_geometry(mesh, node_name="%s_%s" % (name, pname), geom_name="%s_%s" % (name, pname))
-    files["plate_3mf"] = os.path.join(out_dir, "%s_plate.3mf" % name)
-    scene.export(files["plate_3mf"])
+    if len(plates) == 1:
+        f = _export_plate(plates[0], os.path.join(out_dir, "%s_plate" % name), name)
+        files["plate_stl"], files["plate_3mf"] = f["stl"], f["3mf"]
+    else:
+        for placed in plates:
+            pname = next(iter(placed))
+            f = _export_plate(placed, os.path.join(out_dir, "%s_plate-%s" % (name, pname)), name, stl=False)
+            files["plate_%s_3mf" % pname] = f["3mf"]
     return files

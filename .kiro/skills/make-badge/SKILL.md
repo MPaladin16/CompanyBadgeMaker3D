@@ -38,7 +38,9 @@ Ask in one short message, and offer sensible defaults so they can just say "ok":
    Pictures: `docs/images/holder-classic.png`, `holder-vertical.png`, `holder-rail.png`.
 2. **Text**: company name (title) and the second line (name, role or team).
 3. **Logo**: a PNG/JPG file (dark on white or transparent), a built-in shape
-   (`star`, `heart`, `bolt`, `chevrons`, `hexagon`, `spider-mask`), or none.
+   (`star`, `heart`, `bolt`, `chevrons`, `hexagon`, `person`, `gear`, `globe`,
+   `chip`, `spider-mask`), or none. Never draw or trace another company's logo
+   unless the user provides the file and says they may use it.
    If they give a file, copy it into `assets/` and reference it from there.
 4. **Colours**: two filament colours. The first (floor) colour shows inside the
    engraving, the second (top) is the face. Ask which spools they own.
@@ -54,6 +56,10 @@ Ask in one short message, and offer sensible defaults so they can just say "ok":
      unless the user wants an exact position.
    - Convert colour names to hex (`#101820` black, `#c8102e` red, `#f4f4f4`
      white, `#0b2545` navy, `#f2b134` yellow, `#2e7d32` green).
+   - Fonts: prefer the bundled `Montserrat-Black.ttf` / `Montserrat-Bold.ttf` (titles)
+     and `Barlow-SemiBold.ttf` / `Barlow-Bold.ttf` (lines below). A system font
+     should be a list with a bundled fallback: `[Arial Black, Montserrat-Black.ttf]`.
+   - Starting points: `badges/examples/` (neutral) and `badges/showcase/`.
    - Key reference: `docs/ARTWORK.md`.
 
 ## 4. Build and show the preview
@@ -92,9 +98,10 @@ Change only what the user asked for.
 
 When the user approves:
 
-1. Run the full build: `python build_badge.py badges/<slug>.yaml`.
+1. Run the full build: `python build_badge.py badges/<slug>.yaml`, then
+   `python tools/check_outputs.py output/<slug>`. Fix anything it reports.
 2. Tell them which file to open: `output/<slug>/<slug>_plate.3mf` (or the
-   per-part STLs), and summarise `output/<slug>/PRINT_NOTES.md`: material,
+   `_plate-<part>.3mf` files when the parts do not fit the bed together), and summarise `output/<slug>/PRINT_NOTES.md`: material,
    colour change layer and slicer steps, assembly.
 3. Offer to note the result in TECHNOLOGY.md under "Notes about this printer"
    after they print it (fit too tight or loose, colour change worked).

@@ -61,9 +61,9 @@ class Holder:
     def face(self):
         raise NotImplementedError
 
-    def parts(self, engrave):
+    def parts(self, engrave, floor):
         """Returns [Part] in print orientation (z = 0 on the bed), the face part
-        with `engrave` (2D geometry) cut down to face.floor."""
+        with `engrave` (2D geometry) cut down to `floor` (face.floor snapped to the layer grid)."""
         raise NotImplementedError
 
     def assembly(self):

@@ -1,0 +1,29 @@
+# Unofficial mock-up (see README.md in this folder). No logo, text and generic icon only.
+name: showcase-google
+holder: classic
+material: PLA
+colors:
+  floor: "#4285f4"   # blue
+  top: "#ffffff"     # white
+
+artwork:
+  - type: text
+    text: Google
+    font: Montserrat-Bold.ttf
+    region: title
+    align: left
+
+  - type: text
+    text: Mountain View
+    font: Barlow-SemiBold.ttf
+    region: subtitle
+    align: left
+
+  - type: shape
+    shape: gear
+    region: icon
+
+  - type: honeycomb
+    region: footer
+    cell: 3.0
+    wall: 0.9

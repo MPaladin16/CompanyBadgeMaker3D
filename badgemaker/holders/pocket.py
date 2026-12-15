@@ -51,13 +51,13 @@ class PocketHolder(Holder):
         back = G.boolean_union(meshes)
         return back
 
-    def build_front(self, engrave):
+    def build_front(self, engrave, floor=FRONT_FLOOR):
         plate = G.extrude(self.front_2d(), 0, FRONT_T)
-        cutter = G.extrude(engrave, FRONT_FLOOR, FRONT_T + 0.5)
+        cutter = G.extrude(engrave, floor, FRONT_T + 0.5)
         return G.boolean_difference(plate, [cutter])
 
-    def parts(self, engrave):
+    def parts(self, engrave, floor=FRONT_FLOOR):
         return [
-            Part("front", self.build_front(engrave), "face up, flat side on the bed"),
+            Part("front", self.build_front(engrave, floor), "face up, flat side on the bed"),
             Part("back", self.build_back(), "flat side on the bed, pins up"),
         ]
