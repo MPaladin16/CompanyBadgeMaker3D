@@ -32,7 +32,10 @@ Ask only what you cannot look up. Most users know the printer model and slicer.
 - Known examples: Prusa MK4 250 x 210 x 220; Prusa MINI 180 x 180 x 180;
   Bambu Lab A1 256 x 256 x 256; Bambu Lab A1 mini 180 x 180 x 180;
   Bambu Lab P1S / X1C 256 x 256 x 256; Creality Ender 3 V3 SE 220 x 220 x 250;
-  Creality CR-200B 200 x 200 x 200. Check the exact variant with the user.
+  Creality CR-200B 200 x 200 x 200; Original Prusa XL 360 x 360 x 360.
+  Check the exact variant with the user.
+- Multi-tool printers (Prusa XL with 2+ toolheads, Bambu AMS, Prusa MMU) are
+  `multi-material`: floor colour in tool / slot 1, top colour in 2.
 - `printer.multicolor`: `filament-change` (manual pause, M600),
   `multi-material` (AMS / MMU), or `single-color`.
 - Bowden printers (most Creality, older Ender) use longer retraction than

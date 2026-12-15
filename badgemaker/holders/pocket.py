@@ -1,16 +1,14 @@
 """Shared builder for two-part holders: a back with a card pocket and pins,
 and a flat front cover that presses onto the pins and carries the artwork."""
 from .. import geometry as G
-from .base import CARD_T, Holder, Part
+from .base import Holder, Part
 
-BASE_T = 1.6          # back floor thickness
-POCKET_DEPTH = CARD_T + 0.35
+BASE_T = 1.6          # back floor thickness (moved onto the layer grid)
 FRONT_T = 2.4         # front cover thickness
 FRONT_FLOOR = 0.8     # engraving floor / colour change height in the front
 PIN_D = 2.6
 PIN_H = 1.4
-BUMP_D = 2.4
-BUMP_H = 0.45         # pocket gap above a bump < card thickness -> card clicks past
+BUMP_D = 2.4          # pocket depth and bump height come from Holder.card_fit()
 
 
 class PocketHolder(Holder):
@@ -41,12 +39,14 @@ class PocketHolder(Holder):
         if self.back_window is not None:
             base2d = base2d.difference(self.back_window)
         rim2d = self.outline.difference(self.cutouts).difference(self.pocket)
-        rim_top = BASE_T + POCKET_DEPTH
+        base_t = self.on_grid(BASE_T)
+        depth, bump_h = self.card_fit()
+        rim_top = base_t + depth
         meshes = [
-            G.extrude(base2d, 0, BASE_T),
-            G.extrude(rim2d, BASE_T - 0.01, rim_top),
+            G.extrude(base2d, 0, base_t),
+            G.extrude(rim2d, base_t - 0.01, rim_top),
         ]
-        meshes += [G.cylinder(x, y, BUMP_D, BASE_T - 0.01, BASE_T + BUMP_H) for x, y in self.bumps]
+        meshes += [G.cylinder(x, y, BUMP_D, base_t - 0.01, base_t + bump_h) for x, y in self.bumps]
         meshes += [G.pin(x, y, PIN_D, rim_top - 0.01, PIN_H + 0.01) for x, y in self.pins]
         back = G.boolean_union(meshes)
         return back

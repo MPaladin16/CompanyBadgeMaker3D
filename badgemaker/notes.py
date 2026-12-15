@@ -43,8 +43,13 @@ def slicer_steps(slicer, cc, multicolor):
     steps = {
         "Cura": "Extensions → Post Processing → Modify G-Code → Add a script → **Filament Change**, "
                 "Layer = **%d**. Load %s when the printer pauses." % (layer, swap),
-        "PrusaSlicer": "Slice, open the preview, move the vertical slider to **layer %d (Z = %.2f mm)** and "
-                       "click the + icon to add a colour change (M600)." % (layer, z),
+        "PrusaSlicer": (
+            "Load the floor colour in tool 1 and the top colour in tool 2. Leave all parts on extruder 1. "
+            "Slice, open the preview, move the vertical slider to **layer %d (Z = %.2f mm)**, right-click "
+            "the + icon and choose **Change extruder → Extruder 2**. PrusaSlicer adds a wipe tower." % (layer, z)
+            if mm else
+            "Slice, open the preview, move the vertical slider to **layer %d (Z = %.2f mm)** and "
+            "click the + icon to add a colour change (M600)." % (layer, z)),
         "OrcaSlicer": "Slice, open the preview, right-click the layer slider at **layer %d (Z = %.2f mm)** and "
                       "choose *Add color change*%s." % (layer, z, "" if mm else " (or *Add pause* for a manual swap)"),
         "Bambu Studio": "Slice, open the preview, right-click the layer slider at **layer %d (Z = %.2f mm)** and "

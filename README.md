@@ -239,8 +239,8 @@ sets:
 | `print.material`, `materials` | Temperatures and speeds written into `PRINT_NOTES.md` |
 | `fit.pin_clearance`, `fit.card_clearance` | How tight the pins and the card pocket are. Tune after a test print |
 
-The committed file describes the maintainer's Creality CR-200B. Replace it
-with your printer after you clone or fork. A 0.4 mm nozzle is recommended;
+The committed file describes the maintainer's Original Prusa XL (2 toolheads,
+HF0.4, PrusaSlicer). Replace it with your printer after you clone or fork. A 0.4 mm nozzle is recommended;
 with 0.6 mm and larger, small text needs to be bigger and bolder.
 
 ## Print it
@@ -251,6 +251,8 @@ with 0.6 mm and larger, small text needs to be bigger and bolder.
 3. Add the colour change at the layer named in `PRINT_NOTES.md`:
    - **Cura**: Extensions → Post Processing → Modify G-Code → Filament Change, at that layer.
    - **PrusaSlicer**: in the preview, move the layer slider to that layer and click `+`.
+     On a multi-tool printer (Prusa XL, MMU) right-click `+` and choose
+     **Change extruder → Extruder 2** instead.
    - **OrcaSlicer, Bambu Studio, Creality Print**: in the preview, right-click
      the layer slider at that layer → Add color change (Add pause for a manual swap).
 4. PETG is recommended (tough pins, survives a hot car); PLA is fine indoors.
@@ -259,8 +261,10 @@ with 0.6 mm and larger, small text needs to be bigger and bolder.
    the front onto the pins of the back; glue them if the fit is loose.
 
 Every push builds all examples, checks that each part is a single closed
-volume sitting on the bed, and slices the plates with PrusaSlicer. All parts
-were also sliced with Cura (CuraEngine 5.13) during development.
+volume sitting on the bed, and slices the plates with PrusaSlicer. During
+development all plates were also sliced with PrusaSlicer 2.9.8 on the stock
+"Original Prusa XL - 2T Input Shaper HF0.4" preset, and all parts with Cura
+(CuraEngine 5.13).
 
 ## Troubleshooting
 

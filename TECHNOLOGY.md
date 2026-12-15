@@ -8,20 +8,21 @@ step-by-step instructions, and clearances for how tight the parts fit.
 Change it by hand, or ask Kiro: "set up my printer" (skill `setup-printer`).
 After editing, run `python build_badge.py --check-printer`.
 
-The values committed upstream are the maintainer's printer (Creality CR-200B),
-so replace them with your own after you fork.
+The values committed upstream are the maintainer's printer (Original Prusa XL
+with 2 toolheads, HF0.4 nozzles, PrusaSlicer), so replace them with your own
+after you fork.
 
 <!-- profile:start -->
 ```yaml
 printer:
-  name: Creality CR-200B
-  bed: [200, 200]          # usable X, Y in mm
-  max_height: 200          # mm
-  nozzle: 0.4              # mm
+  name: Original Prusa XL - 2T (HF0.4)
+  bed: [360, 360]          # usable X, Y in mm
+  max_height: 360          # mm
+  nozzle: 0.4              # mm (HF = high flow, same width)
   bed_margin: 5            # keep parts this far from the bed edge, mm
-  multicolor: filament-change   # filament-change | multi-material | single-color
+  multicolor: multi-material    # filament-change | multi-material | single-color
 
-slicer: Cura               # Cura | PrusaSlicer | OrcaSlicer | Bambu Studio | Other
+slicer: PrusaSlicer        # Cura | PrusaSlicer | OrcaSlicer | Bambu Studio | Other
 
 print:
   material: PETG           # must be one of the materials below
@@ -32,21 +33,19 @@ fit:                       # tune after a test print
   pin_clearance: 0.24      # pin hole diameter minus pin diameter, mm
   card_clearance: 1.0      # card pocket width minus card width, mm
 
-materials:
+materials:                 # from PrusaSlicer 2.9.8 "Generic ... @XL HF0.4"
   PETG:
-    nozzle: 235-240 °C
-    bed: 75-80 °C
+    nozzle: 250 °C
+    bed: 80 °C
     fan: 30-50 % (0 % first 3 layers)
-    speed: 35 mm/s, outer wall 20 mm/s
-    retraction: 6 mm @ 35 mm/s (Bowden)
-    adhesion: skirt, glue stick on smooth PEI
+    profile: Generic PETG @XL HF0.4
+    adhesion: smooth or textured PEI, no glue needed on textured
   PLA:
-    nozzle: 205-210 °C
+    nozzle: 225 °C (230 °C first layer)
     bed: 60 °C
-    fan: 100 % (0 % first 2 layers)
-    speed: 45 mm/s, outer wall 25 mm/s
-    retraction: 5 mm @ 40 mm/s (Bowden)
-    adhesion: skirt
+    fan: 100 % (0 % first layer)
+    profile: Generic PLA @XL HF0.4
+    adhesion: smooth or textured PEI
 ```
 <!-- profile:end -->
 
@@ -54,5 +53,10 @@ materials:
 
 Free-form notes Kiro keeps for you (quirks, what worked, what failed).
 
-- CR-200B: stock Bowden extruder, enclosed. PETG prints well with the door closed.
-- First badge (FER / XR Spiderman, classic holder) printed in PETG, black floor and red top, colour change at layer 5.
+- Original Prusa XL, 2 toolheads, HF0.4 nozzles, 0.2 mm layers. PrusaSlicer
+  printer preset: "Original Prusa XL - 2T Input Shaper HF0.4 nozzle", print
+  preset "0.20mm SPEED @XLIS HF0.4".
+- Two colours: tool 1 = floor colour, tool 2 = top colour, tool change at the
+  layer given in PRINT_NOTES.md. PrusaSlicer adds a wipe tower automatically.
+- All example plates sliced cleanly with PrusaSlicer 2.9.8 on this preset
+  (about 25 min for a rail holder, about 55 min for a two-part holder).

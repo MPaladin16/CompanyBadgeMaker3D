@@ -58,6 +58,33 @@ class Holder:
         self.pin_clear = profile["fit"]["pin_clearance"]
         self.card_clear = profile["fit"]["card_clearance"]
 
+    # --- layer grid -------------------------------------------------------
+    # Slicers print a feature up to the layer boundary nearest its top, so a
+    # 0.45 mm bump on 0.2 mm layers can come out 0.4 or 0.6 mm. The card fit
+    # depends on differences of ~0.1 mm, so fit heights are put on the grid.
+    def layer(self):
+        lh = float(self.profile["print"]["layer_height"])
+        fl = float(self.profile["print"].get("first_layer_height") or lh)
+        return lh, fl
+
+    def on_grid(self, z):
+        """Nearest layer boundary to z (at least the first layer)."""
+        lh, fl = self.layer()
+        return round(fl + max(0, round((z - fl) / lh)) * lh, 4)
+
+    def layers_up(self, h):
+        """Smallest whole number of layers that is at least h tall."""
+        import math
+        lh, _ = self.layer()
+        return round(max(1, math.ceil(h / lh - 1e-6)) * lh, 4)
+
+    def card_fit(self):
+        """(slot height, bump height): the slot leaves >= 0.2 mm above the card,
+        a bump leaves <= 0.66 mm, so a 0.76 mm card must flex ~0.1 mm to pass."""
+        slot = self.layers_up(CARD_T + 0.2)
+        bump = self.layers_up(slot - (CARD_T - 0.1))
+        return slot, bump
+
     def face(self):
         raise NotImplementedError
 

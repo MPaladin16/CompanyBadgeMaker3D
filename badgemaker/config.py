@@ -81,6 +81,8 @@ def load_profile(path=None):
     except yaml.YAMLError as e:
         raise ConfigError("The YAML profile in TECHNOLOGY.md is invalid: %s" % e)
     prof = deep_merge(DEFAULT_PROFILE, data)
+    if data.get("materials"):               # the user's materials replace the defaults, not merge into them
+        prof["materials"] = copy.deepcopy(data["materials"])
     validate_profile(prof)
     return prof
 

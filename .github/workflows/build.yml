@@ -23,5 +23,5 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -yq prusa-slicer xvfb
           for f in output/*/*_plate*.3mf; do
-            xvfb-run -a prusa-slicer --export-gcode --output "$f.gcode" "$f"
+            xvfb-run -a prusa-slicer --bed-shape 0x0,360x0,360x360,0x360 --max-print-height 360 --export-gcode --output "$f.gcode" "$f"
           done

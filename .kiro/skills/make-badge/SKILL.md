@@ -15,8 +15,8 @@ geometry; you never write geometry code for a badge.
 
 1. Run `python build_badge.py --check-printer`.
    - Import error: run `pip install -r requirements.txt` and retry.
-   - If `TECHNOLOGY.md` still describes the maintainer's printer (Creality
-     CR-200B) and the user has not confirmed that is their printer, ask:
+   - If `TECHNOLOGY.md` still describes the maintainer's printer (Original Prusa
+     XL 2T) and the user has not confirmed that is their printer, ask:
      "Which printer and slicer do you use?" If it differs, run the
      `setup-printer` skill first. Bed size, nozzle and layer height change the
      output.
