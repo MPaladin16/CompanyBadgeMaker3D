@@ -1,0 +1,41 @@
+# Badge file. Build it with:  python build_badge.py badges/<this file>.yaml
+# Every option is described in docs/ARTWORK.md.
+
+name: my-badge            # output folder name: output/my-badge/
+holder: classic           # classic | vertical | rail   (python build_badge.py --list holders)
+holder_options: {}        # e.g. {window_height: 45} for vertical, {header_height: 26} for rail
+material: PETG            # optional, defaults to print.material in TECHNOLOGY.md
+colors:
+  floor: "#101820"        # first layers; every engraved area shows this colour
+  top: "#c8102e"          # the rest of the face
+
+artwork:
+  # Standard regions work on every holder: title, subtitle, icon, footer, full.
+  # See them with:  python build_badge.py badges/my-badge.yaml --preview-only --regions
+  - type: text
+    text: COMPANY
+    tracking: 0.08        # letter spacing, fraction of the font size
+    font: Arial Black     # family name, "Family Bold", or a .ttf path (falls back to DejaVu Sans Bold)
+    region: title
+
+  - type: text
+    text: Your Name
+    font: Arial Bold
+    tracking: 0.06
+    region: subtitle
+
+  - type: shape
+    shape: star           # star | heart | bolt | chevrons | hexagon | spider-mask
+    region: icon
+
+  # Your own logo: dark artwork on a white or transparent background.
+  # - type: image
+  #   file: assets/my_logo.png
+  #   region: icon
+
+  # Decorations keep away from the text and logo automatically.
+  # - type: border
+  # - type: spider-web
+  #   corner: top-left
+  # - type: honeycomb
+  #   region: footer

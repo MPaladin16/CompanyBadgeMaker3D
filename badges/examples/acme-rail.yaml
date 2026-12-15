@@ -1,0 +1,26 @@
+# Example: one-piece supportless rail holder with a reversed (banner) title.
+name: acme-rail
+holder: rail
+material: PETG
+colors:
+  floor: "#1d1d1d"   # black
+  top: "#f2b134"     # yellow
+
+artwork:
+  - type: text
+    text: ACME ROBOTICS
+    font: Arial Black
+    tracking: 0.12
+    region: title
+    invert: true      # engrave a banner around the letters, letters stay raised
+    pad: 1.2
+
+  - type: shape
+    shape: star
+    region: subtitle
+    align: left
+
+  - type: shape
+    shape: star
+    region: icon
+    align: right

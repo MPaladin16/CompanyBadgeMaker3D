@@ -1,0 +1,39 @@
+# Example: portrait photo-ID badge on the vertical holder.
+name: acme-vertical
+holder: vertical
+holder_options:
+  window_height: 52
+material: PLA
+colors:
+  floor: "#0b2545"   # navy
+  top: "#f4f4f4"     # white
+
+artwork:
+  - type: text
+    text: ACME
+    font: Arial Black
+    tracking: 0.1
+    region: title
+
+  - type: text
+    text: ROBOTICS LAB
+    font: Bahnschrift
+    region: subtitle
+
+  - type: shape
+    shape: bolt
+    region: icon
+
+  - type: honeycomb
+    region: icon
+    cell: 3.2
+    wall: 0.9
+
+  - type: text
+    text: VISITOR
+    font: Bahnschrift
+    region: footer
+
+  - type: border
+    inset: 1.2
+    width: 0.8

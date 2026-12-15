@@ -1,0 +1,46 @@
+# The badge this project started from: FER / XR Spiderman on the classic holder.
+name: fer-xr-spiderman
+holder: classic
+material: PETG
+colors:
+  floor: "#101820"   # black first layers, shows in the engraving
+  top: "#c8102e"     # red for the rest
+
+artwork:
+  # Put the official logo at assets/fer_logo.png (dark on white) and replace
+  # this text element with:  - {type: image, file: assets/fer_logo.png, box: [10, 30.5, 62, 48.5]}
+  - type: text
+    text: FER
+    font: Arial Black
+    tracking: 0.09
+    region: title
+    align: left
+
+  - type: text
+    text: XR SPIDERMAN
+    font: Bahnschrift
+    region: subtitle
+    align: left
+
+  - type: shape
+    shape: spider-mask
+    region: icon
+
+  - type: spider-web
+    corner: top-left
+    size: 50
+    rings: 7
+    spokes: 8
+    min_fragment: 9
+
+  # The circuit and slashes use exact mm coordinates for the classic face.
+  - type: circuit
+    points: [[10, 12], [52, 12], [58, 7], [76, 7]]
+
+  - type: slashes
+    box: [89, 51, 99, 58]
+    count: 3
+
+  - type: slashes
+    box: [89, 8, 99, 15]
+    count: 3
