@@ -32,6 +32,8 @@ print:
 fit:                       # tune after a test print
   pin_clearance: 0.24      # pin hole diameter minus pin diameter, mm
   card_clearance: 1.0      # card pocket width minus card width, mm
+  slot_play: 0.2           # room above the card in its slot, mm
+  card_grip: 0.1           # how far the card flexes past the bumps: higher = holds tighter, mm
 
 materials:                 # from PrusaSlicer 2.9.8 "Generic ... @XL HF0.4"
   PETG:

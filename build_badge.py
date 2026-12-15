@@ -80,8 +80,8 @@ def cmd_check():
         pr["name"], pr["bed"][0], pr["bed"][1], pr["max_height"], pr["nozzle"]))
     print("  slicer    %s, colour mode %s" % (p["slicer"], pr["multicolor"]))
     print("  print     %s, layer %s mm" % (p["print"]["material"], p["print"]["layer_height"]))
-    print("  fit       pin clearance %s mm, card clearance %s mm" % (
-        p["fit"]["pin_clearance"], p["fit"]["card_clearance"]))
+    print("  fit       pin clearance %s, card clearance %s, slot play %s, card grip %s (mm)" % (
+        p["fit"]["pin_clearance"], p["fit"]["card_clearance"], p["fit"]["slot_play"], p["fit"]["card_grip"]))
     from badgemaker.holders import HOLDERS, get_holder
     from badgemaker.notes import colour_change, snap_floor
     for k in HOLDERS:
@@ -105,6 +105,7 @@ def main(argv=None):
     ap.add_argument("--list", metavar="WHAT", help="holders, shapes, elements, fonts or regions")
     ap.add_argument("--new", metavar="NAME", help="create badges/NAME.yaml from the template")
     ap.add_argument("--check-printer", action="store_true", help="validate TECHNOLOGY.md")
+    ap.add_argument("--fit-test", action="store_true", help="build the small fit-test print (output/fit-test/)")
     ap.add_argument("--technology", metavar="FILE", help="use another printer profile file instead of TECHNOLOGY.md")
     ap.add_argument("--out", metavar="DIR", help="output folder (default: output/)")
     a = ap.parse_args(argv)
@@ -117,6 +118,16 @@ def main(argv=None):
             return cmd_new(a.new, a.holder)
         if a.check_printer:
             return cmd_check()
+        if a.fit_test:
+            from badgemaker.build import OUTPUT
+            from badgemaker.fittest import build_fit_test
+            files, info = build_fit_test(os.path.abspath(a.out) if a.out else OUTPUT)
+            print("built the fit test")
+            for k, v in files.items():
+                print("  %-12s %s" % (k, os.path.relpath(v, HERE)))
+            for w in info["problems"]:
+                print("  WARNING:", w)
+            return 0
         if not a.badge:
             ap.print_help()
             return 1

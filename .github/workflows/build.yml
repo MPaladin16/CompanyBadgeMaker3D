@@ -17,6 +17,8 @@ jobs:
       - run: python build_badge.py --check-printer
       - name: Build all examples
         run: for f in badges/examples/*.yaml badges/showcase/*.yaml; do python build_badge.py "$f"; done
+      - name: Build the fit test
+        run: python build_badge.py --fit-test
       - name: Check meshes and 3MF files
         run: python tools/check_outputs.py
       - name: Slice the plates with PrusaSlicer

@@ -106,6 +106,33 @@ def _chip():
     return G.union([body] + pins)
 
 
+def _code_symbol(cx, cy, s, w):
+    """'</>' centred at (cx, cy), height s, line width w."""
+    h = s / 2
+    lt = LineString([(cx - 0.35 * s, cy + h), (cx - 0.75 * s, cy), (cx - 0.35 * s, cy - h)])
+    gt = LineString([(cx + 0.35 * s, cy + h), (cx + 0.75 * s, cy), (cx + 0.35 * s, cy - h)])
+    sl = LineString([(cx - 0.12 * s, cy - h * 1.05), (cx + 0.12 * s, cy + h * 1.05)])
+    return G.union([lt, gt, sl]).buffer(w / 2, cap_style=1, join_style=1)
+
+
+def _laptop():
+    """Laptop with '</>' on the screen. Lines are 1.4 units wide on a 22-unit icon."""
+    screen = G.rounded_rect(-9, 0, 9, 12, 1.2)
+    ring = screen.difference(G.rounded_rect(-7.6, 1.4, 7.6, 10.6, 0.5))
+    base = Polygon([(-11.5, -3.6), (11.5, -3.6), (10, -1.2), (-10, -1.2)])
+    notch = box(-2.2, -2.4, 2.2, -1.2)
+    return G.union([ring, base.difference(notch), _code_symbol(0, 6, 5.2, 1.3)])
+
+
+def _computer():
+    """Desktop monitor on a stand, '</>' on the screen."""
+    screen = G.rounded_rect(-11, -1, 11, 13, 1.2)
+    ring = screen.difference(G.rounded_rect(-9.6, 0.4, 9.6, 11.6, 0.5))
+    neck = box(-1.6, -4.4, 1.6, -1)
+    foot = G.rounded_rect(-6, -5.8, 6, -4.2, 0.6)
+    return G.union([ring, neck, foot, _code_symbol(0, 6, 5.6, 1.3)])
+
+
 SHAPES = {
     "star": _star,
     "heart": _heart,
@@ -116,6 +143,8 @@ SHAPES = {
     "gear": _gear,
     "globe": _globe,
     "chip": _chip,
+    "laptop": _laptop,
+    "computer": _computer,
     "spider-mask": _spider_mask,
 }
 
@@ -177,9 +206,15 @@ def _resolve(path, base_dir):
 
 def build_image(el, face, base_dir, warnings):
     if "file" not in el:
-        raise ConfigError("image element needs 'file' (a PNG/JPG with dark artwork on a light background)")
-    g = G.trace_image(_resolve(el["file"], base_dir), int(el.get("threshold", 128)),
-                      bool(el.get("invert_colors", False)))
+        raise ConfigError("image element needs 'file': an SVG, or a PNG/JPG with dark artwork on a light background")
+    path = _resolve(el["file"], base_dir)
+    if path.lower().endswith(".svg"):
+        try:
+            g = G.trace_svg(path, bool(el.get("invert_colors", False)))
+        except ImportError:
+            raise ConfigError("SVG logos need the svgelements package: pip install -r requirements.txt")
+    else:
+        g = G.trace_image(path, int(el.get("threshold", 128)), bool(el.get("invert_colors", False)))
     if g.is_empty:
         raise ConfigError("nothing found to trace in %s. Try invert_colors: true or another threshold" % el["file"])
     return _place(g, el, _box(el, face))

@@ -79,10 +79,13 @@ class Holder:
         return round(max(1, math.ceil(h / lh - 1e-6)) * lh, 4)
 
     def card_fit(self):
-        """(slot height, bump height): the slot leaves >= 0.2 mm above the card,
-        a bump leaves <= 0.66 mm, so a 0.76 mm card must flex ~0.1 mm to pass."""
-        slot = self.layers_up(CARD_T + 0.2)
-        bump = self.layers_up(slot - (CARD_T - 0.1))
+        """(slot height, bump height), both whole layers.
+        fit.slot_play: room above the card in the slot (default 0.2 mm).
+        fit.card_grip: how far the card must flex to pass a bump (default 0.1 mm);
+        raise it if the card slides out, lower it if it is hard to push in."""
+        fit = self.profile["fit"]
+        slot = self.layers_up(CARD_T + float(fit.get("slot_play", 0.2)))
+        bump = self.layers_up(slot - (CARD_T - float(fit.get("card_grip", 0.1))))
         return slot, bump
 
     def face(self):

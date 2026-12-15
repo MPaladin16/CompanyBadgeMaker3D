@@ -79,18 +79,23 @@ fonts print best below 6 mm.
 ### image
 ```yaml
 - type: image
-  file: assets/logo.png    # path relative to the badge file or the repo root
+  file: assets/logo.svg    # SVG, PNG or JPG; path relative to the badge file or the repo root
   threshold: 128           # 0-255, pixels darker than this are engraved
   invert_colors: false     # true for light artwork on a dark background
   region: icon
 ```
-PNG or JPG, dark artwork on a white or transparent background, at least 500 px
-wide. To use an SVG, export it to PNG first.
+**SVG** (best): dark fills and strokes become engraving, white shapes drawn on
+top cut it away again (logo knock-outs), transforms and `fill-rule` are
+respected. `threshold` is not used. `invert_colors: true` swaps dark and light.
+
+**PNG / JPG**: dark artwork on a white or transparent background, at least 500 px
+wide.
 
 ### shape
 ```yaml
 - type: shape
-  shape: star              # star, heart, bolt, chevrons, hexagon, person, gear, globe, chip, spider-mask
+  shape: star              # star, heart, bolt, chevrons, hexagon, person, gear, globe, chip,
+                           # laptop, computer, spider-mask
   outline: 0.8             # optional: line width for an outline instead of a filled shape
   region: icon
 ```

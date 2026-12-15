@@ -77,7 +77,7 @@ class Vertical(PocketHolder):
 
     def assembly(self):
         return "\n".join([
-            "- Press the front frame onto the 4 pins of the back, artwork facing out. Glue the pins if the fit is loose.",
+            "- Put a drop of superglue on each of the 4 pins and press the front frame on, artwork facing out.",
             "- Slide the card (photo side to the front) in through the open bottom edge until it clicks past the two bumps.",
             "- To take the card out, push it down through the back window with your thumb.",
         ])

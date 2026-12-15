@@ -63,7 +63,7 @@ class Classic(PocketHolder):
 
     def assembly(self):
         return "\n".join([
-            "- Press the front onto the 4 pins of the back, artwork facing out. Add a dab of glue on the pins if the fit is loose.",
+            "- Put a drop of superglue on each of the 4 pins and a thin line along the 4 mm left rim of the back, then press the front on, artwork facing out. The rim line holds the bottom-left corner, which has no pin.",
             "- Slide the card in through the open bottom edge until it clicks past the two bumps.",
             "- To take the card out, put your thumb in the notch and slide the card down and out.",
         ])

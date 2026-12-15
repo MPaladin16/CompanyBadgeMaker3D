@@ -29,6 +29,8 @@ DEFAULT_PROFILE = {
     "fit": {
         "pin_clearance": 0.24,
         "card_clearance": 1.0,
+        "slot_play": 0.2,
+        "card_grip": 0.1,
     },
     "materials": {
         "PETG": {"nozzle": "235-240 °C", "bed": "75-80 °C", "fan": "30-50 % (0 % first 3 layers)",
@@ -101,7 +103,7 @@ def validate_profile(p):
         raise ConfigError("print.layer_height must be between 0.04 mm and 80 %% of the nozzle (got %r)" % lh)
     if pr.get("multicolor") not in MULTICOLOR:
         raise ConfigError("printer.multicolor must be one of %s" % ", ".join(MULTICOLOR))
-    for k in ("pin_clearance", "card_clearance"):
+    for k in ("pin_clearance", "card_clearance", "slot_play", "card_grip"):
         v = p["fit"].get(k)
         if not isinstance(v, (int, float)) or not 0 <= v <= 2:
             raise ConfigError("fit.%s must be between 0 and 2 mm (got %r)" % (k, v))

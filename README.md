@@ -60,6 +60,12 @@ their owners and no logos are included. The badge files are in
 | **NVIDIA (rail)** | **Google (classic)** |
 | ![nvidia](docs/images/render-showcase-nvidia.png) | ![google](docs/images/render-showcase-google.png) |
 
+### Printed
+
+Photos of real prints go here once they exist (see
+[`docs/images/photos/`](docs/images/photos/)). Printed one? Open a pull request
+with a photo and the printer you used.
+
 The project started with this badge, [`badges/examples/fer-xr-spiderman.yaml`](badges/examples/fer-xr-spiderman.yaml):
 
 ![fer](docs/images/render-fer-xr-spiderman.png)
@@ -134,7 +140,18 @@ nozzle, layer height, slicer and how you print two colours. Then run:
 python build_badge.py --check-printer
 ```
 
-### 2. Start a badge
+### 2. Print the fit test (once per printer)
+
+```bash
+python build_badge.py --fit-test
+```
+
+Print `output/fit-test/fit-test_plate.3mf` (three small pieces, about 10 g) and
+follow `output/fit-test/FIT_TEST.md`. It tells you which `fit.*` value in
+`TECHNOLOGY.md` to change if the pins, the card pocket or the rail are too
+tight or too loose.
+
+### 3. Start a badge
 
 ```bash
 python build_badge.py --list holders           # descriptions of the three holders
@@ -144,7 +161,7 @@ python build_badge.py --new my-badge --holder classic
 This creates `badges/my-badge.yaml` from the template. Or copy an example
 from `badges/examples/` or `badges/showcase/`.
 
-### 3. Edit the badge file
+### 4. Edit the badge file
 
 ```yaml
 name: my-badge
@@ -155,13 +172,13 @@ colors:
 artwork:
   - {type: text, text: ACME, font: Montserrat-Black.ttf, region: title}
   - {type: text, text: Jane Doe, font: Barlow-SemiBold.ttf, region: subtitle}
-  - {type: image, file: assets/acme_logo.png, region: icon}   # your logo, PNG
+  - {type: image, file: assets/acme_logo.svg, region: icon}   # your logo, SVG or PNG
   - {type: border}
 ```
 
-- **Elements**: `text`, `image` (PNG/JPG logo, dark on white or transparent),
+- **Elements**: `text`, `image` (SVG logo, or PNG/JPG dark on white or transparent),
   `shape` (`star`, `heart`, `bolt`, `chevrons`, `hexagon`, `person`, `gear`,
-  `globe`, `chip`, `spider-mask`), and the decorations `border`,
+  `globe`, `chip`, `laptop`, `computer`, `spider-mask`), and the decorations `border`,
   `spider-web`, `honeycomb`, `circuit`, `slashes`.
 - **Placement**: `region:` uses named boxes that exist on every holder
   (`title`, `subtitle`, `icon`, `footer`, `full`), so a badge can switch
@@ -170,7 +187,7 @@ artwork:
 
 Every key is described in [docs/ARTWORK.md](docs/ARTWORK.md).
 
-### 4. Preview, change, repeat
+### 5. Preview, change, repeat
 
 ```bash
 python build_badge.py badges/my-badge.yaml --preview-only --regions
@@ -189,7 +206,7 @@ Try another holder without editing the file:
 python build_badge.py badges/my-badge.yaml --holder rail --preview-only
 ```
 
-### 5. Export
+### 6. Export
 
 ```bash
 python build_badge.py badges/my-badge.yaml
@@ -221,6 +238,7 @@ python build_badge.py BADGE.yaml --out DIR          write somewhere other than o
 python build_badge.py --new NAME --holder classic   new badge file from the template
 python build_badge.py --list holders|regions|shapes|elements|fonts
 python build_badge.py --check-printer               validate TECHNOLOGY.md
+python build_badge.py --fit-test                    small print that checks pins, pocket and rail fit
 python tools/check_outputs.py [output/NAME ...]     check meshes and 3MF files
 ```
 
@@ -237,7 +255,7 @@ sets:
 | `slicer` | Step-by-step colour-change instructions for Cura, PrusaSlicer, OrcaSlicer or Bambu Studio |
 | `print.layer_height`, `first_layer_height` | The engraving floor is moved onto a layer boundary and the colour-change layer is computed from it |
 | `print.material`, `materials` | Temperatures and speeds written into `PRINT_NOTES.md` |
-| `fit.pin_clearance`, `fit.card_clearance` | How tight the pins and the card pocket are. Tune after a test print |
+| `fit.pin_clearance`, `card_clearance`, `slot_play`, `card_grip` | How tight the pins, the card pocket and the click are. Tune with the fit test (`--fit-test`) |
 
 The committed file describes the maintainer's Original Prusa XL (2 toolheads,
 HF0.4, PrusaSlicer). Replace it with your printer after you clone or fork. A 0.4 mm nozzle is recommended;
@@ -277,7 +295,8 @@ development all plates were also sliced with PrusaSlicer 2.9.8 on the stock
 | Magenta circles / "narrower than" warnings | Make that element bigger, use a bolder font, add `tracking: 0.08`, or increase `line` / `wall` |
 | "does not fit on one plate" | Print the `_plate-<part>.3mf` files one after another |
 | Pins too tight / too loose | Raise / lower `fit.pin_clearance` in `TECHNOLOGY.md` by 0.05-0.1 mm and rebuild |
-| Card too tight / falls out | Raise / lower `fit.card_clearance` by 0.2 mm and rebuild |
+| Card falls out / hard to push in | Raise / lower `fit.card_grip` by 0.05-0.1 mm and rebuild |
+| Card too wide or loose sideways | Raise / lower `fit.card_clearance` by 0.2 mm |
 | Logo comes out as a block | The image needs dark artwork on a light or transparent background; try `invert_colors: true` or another `threshold` |
 | Colour change at the wrong height | The slicer's first layer height differs from `TECHNOLOGY.md`; make them the same |
 

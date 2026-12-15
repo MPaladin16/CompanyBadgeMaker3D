@@ -158,6 +158,72 @@ def trace_image(path, threshold=128, invert=False, resolution=700):
     return clean(g)
 
 
+def trace_svg(path, invert=False):
+    """Vector logo (SVG) -> polygons (unit-less, y up). Dark fills and strokes
+    become artwork; light (white) fills drawn on top cut it away again, like
+    the knock-outs most logos use. Respects transforms and fill-rule."""
+    from svgelements import SVG, Path, Shape
+
+    svg = SVG.parse(path, reify=True)
+    shapes = [e for e in svg.elements() if isinstance(e, Shape)]
+    if not shapes:
+        return EMPTY
+    xs = []
+    for e in shapes:
+        b = e.bbox()
+        if b:
+            xs += [b[0], b[1], b[2], b[3]]
+    span = (max(xs) - min(xs)) if xs else 100.0
+    step = max(span / 1500.0, 1e-4)
+
+    def dark(color):
+        if color is None or color.value is None or color.alpha == 0:
+            return None
+        lum = (0.299 * color.red + 0.587 * color.green + 0.114 * color.blue) / 255.0
+        return (lum < 0.6) != bool(invert)
+
+    def rings_of(shape):
+        out = []
+        p = abs(Path(shape))                # abs() bakes the element's transform into the points
+        for sub in p.as_subpaths():
+            sp = Path(sub)
+            try:
+                n = max(12, int(sp.length(error=1e-3) / step))
+            except Exception:
+                n = 64
+            pts = sp.npoint(np.linspace(0, 1, n))
+            pts = np.asarray([q for q in pts if q[0] is not None and np.isfinite(q).all()], float)
+            if len(pts) >= 2:
+                out.append(pts)
+        return out
+
+    g = EMPTY
+    for e in shapes:
+        if e.values.get("visibility") in ("hidden", "collapse") or e.values.get("display") == "none":
+            continue
+        rings = rings_of(e)
+        fill_dark = dark(e.fill)
+        if fill_dark is not None:
+            closed = [r for r in rings if len(r) >= 3 and abs(_signed_area(r)) > 1e-9]
+            if closed:
+                if str(e.values.get("fill-rule", "nonzero")).lower() == "evenodd":
+                    area = EMPTY
+                    for r in sorted(closed, key=lambda r: -abs(_signed_area(r))):
+                        area = area.symmetric_difference(Polygon(r).buffer(0))
+                else:                       # nonzero: rings wound like the largest one are solid
+                    sign = np.sign(_signed_area(max(closed, key=lambda r: abs(_signed_area(r)))))
+                    solid = union([Polygon(r).buffer(0) for r in closed if np.sign(_signed_area(r)) == sign])
+                    holes = union([Polygon(r).buffer(0) for r in closed if np.sign(_signed_area(r)) != sign])
+                    area = solid.difference(holes)
+                g = g.union(area) if fill_dark else g.difference(area)
+        stroke_dark = dark(e.stroke)
+        width = float(e.stroke_width or 0) if e.stroke is not None else 0.0
+        if stroke_dark is not None and width > 0:
+            line = union([LineString(r).buffer(width / 2) for r in rings])
+            g = g.union(line) if stroke_dark else g.difference(line)
+    return clean(affinity.scale(g, 1, -1, origin=(0, 0)))     # SVG y points down
+
+
 def thin_parts(g, width):
     """Parts of g narrower than `width` (what an opening by width/2 removes)."""
     if g.is_empty:

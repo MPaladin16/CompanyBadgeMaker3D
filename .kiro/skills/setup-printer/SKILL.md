@@ -61,12 +61,17 @@ Ask only what you cannot look up. Most users know the printer model and slicer.
 
 ## Fit problems after a print
 
+Best first step: `python build_badge.py --fit-test` and the table in
+`output/fit-test/FIT_TEST.md`. Otherwise:
+
 | Symptom | Change |
 | --- | --- |
 | Front does not go onto the pins | `fit.pin_clearance` up by 0.05-0.1 |
 | Front falls off the pins | `fit.pin_clearance` down by 0.05 (or glue) |
-| Card too tight in the pocket / rail | `fit.card_clearance` up by 0.2 |
-| Card loose, falls out | `fit.card_clearance` down by 0.2 (minimum 0.4) |
+| Card loose, falls out | `fit.card_grip` up by 0.1 (one more layer of bump) |
+| Card hard to push past the bumps | `fit.card_grip` down by 0.05 |
+| Card rattles in the slot (front to back) | `fit.slot_play` down by 0.1 |
+| Card too wide for the pocket / rail | `fit.card_clearance` up by 0.2 |
 
 Record the change and the reason as a bullet under "Notes about this printer",
 then rebuild the badge.

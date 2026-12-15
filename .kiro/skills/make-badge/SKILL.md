@@ -20,7 +20,9 @@ geometry; you never write geometry code for a badge.
      "Which printer and slicer do you use?" If it differs, run the
      `setup-printer` skill first. Bed size, nozzle and layer height change the
      output.
-2. List the user's existing badges: `badges/*.yaml` (not `_template.yaml`).
+2. If the user has never printed a badge on this printer, suggest the fit test first:
+   `python build_badge.py --fit-test`, then `output/fit-test/FIT_TEST.md`.
+3. List the user's existing badges: `badges/*.yaml` (not `_template.yaml`).
    If they want to change one, skip to step 4.
 
 ## 2. Ask what they want
@@ -37,9 +39,9 @@ Ask in one short message, and offer sensible defaults so they can just say "ok":
 
    Pictures: `docs/images/holder-classic.png`, `holder-vertical.png`, `holder-rail.png`.
 2. **Text**: company name (title) and the second line (name, role or team).
-3. **Logo**: a PNG/JPG file (dark on white or transparent), a built-in shape
+3. **Logo**: an SVG (best), or a PNG/JPG (dark on white or transparent), a built-in shape
    (`star`, `heart`, `bolt`, `chevrons`, `hexagon`, `person`, `gear`, `globe`,
-   `chip`, `spider-mask`), or none. Never draw or trace another company's logo
+   `chip`, `laptop`, `computer`, `spider-mask`), or none. Never draw or trace another company's logo
    unless the user provides the file and says they may use it.
    If they give a file, copy it into `assets/` and reference it from there.
 4. **Colours**: two filament colours. The first (floor) colour shows inside the
