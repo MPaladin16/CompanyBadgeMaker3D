@@ -84,21 +84,29 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -e
-          url=$(curl -s -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/SoftFever/OrcaSlicer/releases/latest \
-            | jq -r '.assets[] | select(.name | test("^OrcaSlicer_Linux_AppImage_Ubuntu2404_V.*[.]AppImage$")) | .browser_download_url' | head -n1)
-          echo "downloading $url"
-          curl -L -o orca.AppImage "$url"
+          api=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/SoftFever/OrcaSlicer/releases/latest) \
+            || { echo "::error::GitHub API request for the OrcaSlicer release failed"; exit 1; }
+          url=$(echo "$api" | jq -r '.assets[].browser_download_url' | grep -E '/OrcaSlicer_Linux_AppImage_Ubuntu2404_V[^/]*\.AppImage$' | grep -v aarch64 | head -n1 || true)
+          [ -n "$url" ] || { echo "::error::no x86_64 AppImage in $(echo "$api" | jq -r '.tag_name')"; exit 1; }
+          echo "::notice::OrcaSlicer: $url"
+          curl -fL --retry 3 -o orca.AppImage "$url" || { echo "::error::download failed: $url"; exit 1; }
           chmod +x orca.AppImage
-          ./orca.AppImage --appimage-extract > /dev/null
+          ./orca.AppImage --appimage-extract > /dev/null 2>&1 || true
+          [ -x squashfs-root/AppRun ] || { echo "::error::AppImage extraction failed ($(stat -c %s orca.AppImage) bytes)"; exit 1; }
       - name: Slice every plate 3MF
         shell: bash
         run: |
-          set -e
+          status=0
           for f in output/*/*_plate*.3mf; do
             out="gcode/$(basename "$f" .3mf)"
             mkdir -p "$out"
-            xvfb-run -a ./squashfs-root/AppRun --slice 0 --outputdir "$out" "$f"
-            ls "$out"
-            ls "$out"/*.gcode > /dev/null
+            xvfb-run -a ./squashfs-root/AppRun --slice 0 --outputdir "$out" "$f" > "$out/log.txt" 2>&1
+            g=$(ls "$out"/*.gcode 2>/dev/null | head -n1)
+            if [ -n "$g" ] && [ -s "$g" ]; then
+              echo "::notice::$(basename "$f"): $(basename "$g") $(stat -c %s "$g") bytes, $(grep -c '^;LAYER_CHANGE' "$g") layers"
+            else
+              echo "::error::$(basename "$f") did not slice: $(tail -n 8 "$out/log.txt" | tr '\n' ' ' | cut -c1-900)"
+              status=1
+            fi
           done
+          exit $status
