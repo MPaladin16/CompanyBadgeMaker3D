@@ -96,6 +96,7 @@ jobs:
       - name: Slice every plate 3MF
         shell: bash
         run: |
+          set +e +o pipefail
           status=0
           for f in output/*/*_plate*.3mf; do
             out="gcode/$(basename "$f" .3mf)"
