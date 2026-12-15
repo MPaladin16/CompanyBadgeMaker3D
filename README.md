@@ -181,6 +181,8 @@ view, the other part, and the plate on your bed. `--regions` draws the named
 boxes with mm axes so you can place things. Lines too thin for your nozzle
 are circled in magenta and listed as warnings.
 
+![preview](docs/images/preview-classic.png)
+
 Try another holder without editing the file:
 
 ```bash
